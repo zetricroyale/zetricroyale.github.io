@@ -62,14 +62,14 @@ function slotsNow() {
     if (s === 0 || s === 1) { const u = me.guns[s], k = u ? u.w + '-' + u.r + me.wrapOn(u.w) : ''; if (e.dataset.k !== k) { e.dataset.k = k; const c = e.querySelector('canvas'); c.getContext('2d').clearRect(0, 0, 168, 168); e.style.setProperty('--c', u ? TIERS[u.r].c : 'transparent'); if (u) iconGun(c, u.w, u.r, 0, me.wrapOn(u.w)) } if (u) { num = String(u.mag + (me.ammo[GUNS[u.w].a] || 0)); few = +num <= GUNS[u.w].mag * .5; if (me.slot === s && me.rel > 0) p = me.rel / (me.relT || 1) } }
     else if (s === 2) { const k = me.look.melee || 'bat'; if (e.dataset.k !== k) { e.dataset.k = k; iconGun(e.querySelector('canvas'), -1, 0, 0, k); e.style.setProperty('--c', RQ[meleeOf(k).q].c) } }
     else if (s === 3) { const t = thrOf(me), k = t || 'bang'; if (e.dataset.k !== k) { e.dataset.k = k; iconS(e.querySelector('canvas'), k); e.style.setProperty('--c', SLOTC[k]) } num = t ? String(me[t]) : '' }
-    setT(e.querySelector('.k'), padOn ? '' : key); e.classList.toggle('none', !v); setT(n, num); n.classList.toggle('few', few); pg.style.height = p * 100 + '%';
+    setT(e.querySelector('.k'), padOn ? padShort('s' + s) : key); e.classList.toggle('none', !v); setT(n, num); n.classList.toggle('few', few); pg.style.height = p * 100 + '%';
   }
   const mine = me.guns.filter(Boolean).map(u => GUNS[u.w].a), t3 = thrOf(me);
   for (const e of $('bag').children) {
     const id = e.dataset.id, v = amountOf(id), on = id === 'tea' || id === 'patch' || (ISAMMO(id) ? v > 0 || mine.includes(id) : v > 0 && id !== t3); if (e.hidden === on) e.hidden = !on; if (!on) continue; e.classList.toggle('none', !v); let p = 0;
     if (id === 'pad') { if (e.dataset.k !== 'v' + v) { e.dataset.k = 'v' + v; iconItem(e.querySelector('canvas'), { k: 'pad', n: v }) } } else setT(e.querySelector('.n'), String(v));
     if (id === 'tea') { if (e.dataset.k !== 'c' + v) { e.dataset.k = 'c' + v; cupArt(e.querySelector('canvas'), v) } e.classList.toggle('busy', !!me.drink) } if (id === 'patch') { p = me.patching > 0 ? me.patching / FIX : 0; e.querySelector('.pg').style.height = p * 100 + '%' }
-    if (id === 'tea' || id === 'patch') setT(e.querySelector('.k'), keyName(id));
+    if (id === 'tea' || id === 'patch') setT(e.querySelector('.k'), padOn ? padShort(id) : keyName(id));
   }
   if (invOn && (me.out || me.fly || me.down || state !== 'play')) openInv(false); if (!invOn) return;
   setT($('invH'), padOn ? `D-pad moves   ${padBtn(2)} swap guns   ${padBtn(0)} drop half   ${padBtn(3)} drop all   ${padBtn(1)} close` : touch.on ? 'Drag out of the box to drop. Drag a gun onto the other to swap' : 'Drag out to drop, Shift for half. Drag a gun onto the other to swap');
