@@ -5,7 +5,7 @@ const put = (g, key, x, y, w, h, ox, oy, fn, k) => g.drawImage(keep[key] ??= thi
 const castS = (g, x, y, rx, ry) => { if (!save.gfx.shadow) return; g.fillStyle = '#1b1a2e48'; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill() };
 const HR = (i, j, k = 0) => { const v = Math.sin(i * 127.1 + j * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v) }, pickS = (R, a) => a[R() * a.length | 0];
 const GRASS = '#8bb15c';
-const doorsOf = h => [...h.d].map(d => d === 'n' ? { s: d, x: h.x + h.w / 2, y: h.y } : d === 's' ? { s: d, x: h.x + h.w / 2, y: h.y + h.h } : { s: d, x: d === 'w' ? h.x : h.x + h.w, y: h.y + 14 + (h.h - 28) * .52 });
+const doorsOf = h => h.doors;
 // how each kind of building looks
 const KIND2 = {
   diner: { wall: '#f4efe4', trim: '#d8483f', floor: 'check', sign: 'DINER', roof: 'flat', fa: '#d8483f' }, mart: { wall: '#e9ede8', trim: '#3a9160', floor: 'tile', sign: 'MARKET', roof: 'flat' }, books: { wall: '#e8dcc4', trim: '#3f6ea3', floor: 'wood', sign: 'BOOKS', roof: 'flat' }, clothes: { wall: '#efe0e6', trim: '#b04a86', floor: 'wood', sign: 'CLOTHES', roof: 'flat' },
@@ -30,7 +30,7 @@ function furnish(R, rr) {
   // the same, for a spot on the plan sheet
   const pt = (p, x, y, o = {}) => { const [w, h] = [o.w || SIZE[p][0], o.h || SIZE[p][1]], q = spotOf(x + w / 2, y + h / 2), rigid = Math.abs(q[0] - WX(x + w / 2)) + Math.abs(q[1] - WY(y + h / 2)) > .5; if ((p === 'hedge' || p === 'fence') && !rigid) { const g = gr([x, y, w, h]); return put1(p, g[0], w > h ? g[1] : g[1], { ...o, w: w > h ? g[2] : w, h: w > h ? h : g[3] }) } return put1(p, q[0] - w / 2, q[1] - h / 2, o) };
   for (const h of HOUSES) { const st = styleOf(h), plain = ['barn', 'ware', 'garage', 'scrap', 'cabin'].includes(h.t); for (const d of doorsOf(h)) { if (d.s === 's') { soft('door', d.x, h.y + h.h + .5, { h }); doorLights.push({ x: d.x - 54, y: d.y - 10, h }, { x: d.x + 54, y: d.y - 10, h }); if (!plain) { soft('pot', d.x - 60, d.y + 12); soft('pot', d.x + 60, d.y + 12) } } if (d.s === 'n') soft('door', d.x, h.y + 14.5, { h, n: 1 }) }
-    if (h.t === 'home') for (let i = 0; i < 6; i++) { const x = h.x + 14 + (h.w - 28) * i / 5; if (!h.d.includes('s') || Math.abs(x - h.x - h.w / 2) > 78) soft('flowers', x, h.y + h.h + 13) } }
+    if (h.t === 'home') for (let i = 0; i < 6; i++) { const x = h.x + 14 + (h.w - 28) * i / 5; if (doorsOf(h).every(d => d.s !== 's' || Math.abs(x - d.x) > 78)) soft('flowers', x, h.y + h.h + 13) } }
   for (const o of solids) if (o.k === 'win' && !o.glass) { const h = o.house; if (o.w > o.h) { if (o.y > h.y + h.h / 2) winLights.push({ x: o.x + o.w / 2, y: o.y + 40, h }) } else winLights.push({ x: o.x < h.x + h.w / 2 ? o.x - 26 : o.x + 40, y: o.y + o.h / 2, h }) }
   // river: reeds on the banks, a few boats, lilies on the pond
   for (let y = 60; y < S - 60; y += 46) { let x = 0; for (let i = 1; i < CANAL.length; i++) { const [ax, ay] = CANAL[i - 1], [bx, by] = CANAL[i]; if (y >= ay && y < by) x = lerp(ax, bx, (y - ay) / (by - ay)) } for (const s of [-1, 1]) { const q = x + s * rr(78, 88); if (Math.sin(y * .011 + s) > .1 && R() < .55 && roadGap(q, y) > 112 && !PIERS.some(o => inBox([o.x, o.y, o.w, o.h], q, y, 44))) soft('reeds', q, y) } }
@@ -38,7 +38,7 @@ function furnish(R, rr) {
   for (const [x0, y0] of [[-40, 420], [-14, 1230], [-50, 2660], [-45, 3790], [-35, 4170]]) { const y = WY(y0); let c = 0; for (let i = 1; i < CANAL.length; i++) { const [ax, ay] = CANAL[i - 1], [bx, by] = CANAL[i]; if (y >= ay && y < by) c = lerp(ax, bx, (y - ay) / (by - ay)) } soft('boat', c + x0, y) }
   // homes: post box by the path, half a picket fence, something in the back yard, a car on the drive
   HOUSES.filter(h => h.t === 'home').forEach((h, i) => {
-    const mx1 = h.x + h.w / 2, dy = h.y + 14 + (h.h - 28) * .52, yard = ['tramp', 'grill', 'picnic', 'bike'][i % 4]; if (h.d === 's') { const f = streetOf(h) - 88; put1('mail', mx1 - 50, f); put1('fence', h.x - 6, f + 4, { w: 62, h: 10 }); put1(yard, h.x + 40, h.y - 130); put1('trash', h.x + 170, h.y - 112) }
+    const mx1 = h.x + h.w / 2, dy = h.y + 14 + (h.h - 28) * .52, yard = ['tramp', 'grill', 'picnic', 'bike'][i % 4]; if (h.d === 's') { const f = streetOf(h) - 88; put1('mail', mx1 - 50, f); put1('fence', h.x - 6, f + 4, { w: 62, h: 10 }); put1(yard, h.x + 24, h.y - 130); put1('trash', h.x + h.w - 40, h.y - 112) }
     if (h.d === 'ns') { put1('mail', mx1 - 52, streetOf(h) + 72); put1('hedge', h.x + 4, h.y + h.h + 196, { w: h.w - 8, h: 14 }); put1(yard, h.x + 24, h.y + h.h + 90); put1('umbrella', h.x + h.w - 50, h.y + h.h + 100, { b: i % 2 }) } if (h.d === 'e') { put1('mail', streetOf(h) - 84, dy - 72); if (h.oy < 900) put1('hedge', h.x, h.y - 76, { w: 200, h: 14 }); put1('trash', h.x + 20, h.y + h.h + 40) } if (h.d === 'w') { put1('mail', streetOf(h) + 74, dy - 72); if (h.oy === 1400 || h.oy === 2260) put1('hedge', h.x + 10, h.y - 90, { w: 200, h: 14 }); put1('trash', h.x + h.w - 30, h.y + h.h + 40) } });
   DRIVES.forEach((d, i) => { if (i % 5 !== 3) put1('car', d[4], d[5], { flip: i % 2, kd: i % 6 === 2 ? 'pick' : '', v: (i * .37 + .05) % 1 }) });
   // parking lots

@@ -42,11 +42,10 @@ function polyDist(p, x, y) {
     m = Math.min(m, Math.hypot(ax + dx * t - x, ay + dy * t - y));
   } return m;
 }
-function side(h, x, y, len, horiz, door, glass) {
-  const T = 14, parts = [], mid = len * (horiz ? .5 : .52);
-  if (door) parts.push([mid - 44, mid + 44, 'gap']);
-  const wins = len > 420 ? Array.from({ length: Math.round(len / 118) }, (_, i, n = Math.round(len / 118)) => len * (i + .5) / n) : door ? [len * .2, len * .8] : [len * .28, len * .72];
-  if (!glass && h.t !== 'cinema') for (const c of wins) if (!door || Math.abs(c - mid) > 90) parts.push([c - 32, c + 32, 'win']);
+function side(h, x, y, len, horiz, which, glass) {
+  const T = 14, gaps = h.doors.filter(d => d.s === which).map(d => horiz ? d.x - x : d.y - y), parts = gaps.map(c => [c - 44, c + 44, 'gap']);
+  const n = Math.max(2, Math.round(len / 128)), wins = Array.from({ length: n }, (_, i) => len * (i + .5) / n);
+  if (!glass && h.t !== 'cinema') for (const c0 of wins) for (const c of [c0, c0 - 30, c0 + 30]) if (c > 44 && c < len - 44 && parts.every(p => Math.abs(c - (p[0] + p[1]) / 2) > (p[2] === 'gap' ? 86 : 84))) { parts.push([c - 32, c + 32, 'win']); break }
   parts.sort((a, b) => a[0] - b[0]);
   let at = 0; const put = (a, b, k) => { if (b - a < 2) return; const o = horiz ? { x: x + a, y, w: b - a, h: T } : { x, y: y + a, w: T, h: b - a }; addSolid({ ...o, k, house: h, glass, los: k === 'wall' && !glass, bul: true }) };
   for (const [a, b, k] of parts) { put(at, a, 'wall'); if (k === 'win') put(a, b, 'win'); at = b } put(at, len, 'wall');
@@ -63,8 +62,8 @@ function buildWorld() {
   }
   if (!terrAt0) for (const p of PIERS) for (let y = p.y; y < p.y + p.h; y += TC / 2) for (let x = p.x; x < p.x + p.w; x += TC / 2) { const q = (x / TC | 0) + (y / TC | 0) * TN; if (terr[q] === 2) terr[q] = 5 }
   terrAt0 = true; HOUSES.forEach((h, i) => {
-    h.id = i; h.fade = 1; const g = h.t === 'glass', q = INSIDE[h.t](h.w, h.h, h.d);
-    side(h, h.x, h.y, h.w, true, h.d.includes('n'), g); side(h, h.x, h.y + h.h - 14, h.w, true, h.d.includes('s'), g); side(h, h.x, h.y + 14, h.h - 28, false, h.d.includes('w'), g); side(h, h.x + h.w - 14, h.y + 14, h.h - 28, false, h.d.includes('e'), g);
+    h.id = i; h.fade = 1; const g = h.t === 'glass', q = h.rooms;
+    side(h, h.x, h.y, h.w, true, 'n', g); side(h, h.x, h.y + h.h - 14, h.w, true, 's', g); side(h, h.x, h.y + 14, h.h - 28, false, 'w', g); side(h, h.x + h.w - 14, h.y + 14, h.h - 28, false, 'e', g);
     for (const [x, y, w, k] of q.w) addSolid({ x: h.x + x, y: h.y + y, w, h: k, k: 'wall', inr: 1, house: h, los: true, bul: true });
     for (const [f, x, y, w, k] of q.f) addSolid({ x: h.x + x, y: h.y + y, w, h: k, k: 'furn', f, bul: false, los: false, house: h }); floorDecor.push({ x: h.x + h.w * .5, y: h.y + h.h * .56, r: Math.min(h.w, h.h) * .2, c: i });
   });

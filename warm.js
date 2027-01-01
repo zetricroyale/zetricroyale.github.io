@@ -9,4 +9,4 @@ function warmSprites() {
   q(() => { drawCart(d, { x: 0, y: 0, a: 0 }, 1); drawPot(d, { x: 0, y: 0, lit: true, t: 9 }, 1) }); for (const c of ['#57a8ff', '#c07bff', '#ffb52e', '#c9c3d6', ...Object.values(GLOWC)]) q(() => { glowS(c); raysS(c); beamS(c) });
   for (let w = 0; w < 10; w++) for (let r = 0; r < 4; r++) q(() => lootS({ k: 'gun', w, r })); for (const it of [...['light', 'medium', 'shell', 'heavy', 'nade'].map(a => ({ k: 'ammo', a, n: 9 })), ...[10, 20, 40].map(n => ({ k: 'tea', n })), ...[1, 2, 3].map(n => ({ k: 'pad', n })), { k: 'patch', n: 1 }, { k: 'bang', n: 1 }, { k: 'gas', n: 1 }, { k: 'marble', n: 1 }]) q(() => { lootS(it); itemSprite(it) }); q(() => { planeS(); supplyS(); cargoChute(); paintIsle() });
 }
-const warmFolk = L => { for (const p of L) warmQ.push(() => { upperS(p.look, 4); legS(p.look, 4) }) };
+const warmFolk = L => { for (const p of L) warmQ.push(() => { layersOf(p.look, 4); legS(p.look, 4) }) };

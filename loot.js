@@ -24,8 +24,8 @@ function floorSpots(h, n) {
 function stockTown() {
   reach = null; openCell(WX(2200), WY(2000)); for (const b of bushes) b.juice = Math.random() < .3 ? pickOf([10, 10, 20]) : 0;
   for (const h of HOUSES) {
-    const q = STOCK[h.t], g = q.g[0] + (Math.random() * (q.g[1] - q.g[0] + 1) | 0) + 1; let L = floorSpots(h, g + Math.ceil(q.s * 1.7) + 1);
-    if (h.t === 'bank') { const v = { x: h.x + 188, y: h.y + 72 }; layGun(v.x, v.y, { w: pickOf([3, 4, 5, 8]), r: 3 }); L = L.filter(p => dist(p, v) > 52) }
+    const q = STOCK[h.t], A = (h.w * h.h) / (h.w0 * h.h0) - 1, g = q.g[0] + (Math.random() * (q.g[1] - q.g[0] + 1) | 0) + 1 + Math.round(q.g[1] * A * .22); let L = floorSpots(h, g + Math.ceil(q.s * (1.5 + A * .2)) + 1);
+    if (h.t === 'bank') { const v = { x: h.x + 188 * h.w / h.w0, y: h.y + 72 * h.h / h.h0 }; layGun(v.x, v.y, { w: pickOf([3, 4, 5, 8]), r: 3 }); L = L.filter(p => dist(p, v) > 52) }
     // nearly every building has a vest somewhere, the police station a good one
     if (L.length > g && (h.t === 'police' || Math.random() < .62)) { const p = L.pop(), q = Math.random(); drop(p.x, p.y, { k: 'pad', n: h.t === 'police' ? q < .5 ? 2 : 3 : q < .6 ? 1 : q < .92 ? 2 : 3 }) }
     L.forEach((p, i) => i < g ? layGun(p.x, p.y, rollGun(q.k, q.l || 0)) : layGoods(p.x, p.y, q.k, q.x));
