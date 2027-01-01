@@ -25,6 +25,7 @@ function mapMarks(g, k, big) {
   if (big) for (const p of PLACES) { const px = 15.5; g.font = `400 ${px}px 'Lilita One',sans-serif`; const w = g.measureText(p.n).width; mapName(g, p.n, clamp(p.x * k, w / 2 + 8, S * k - w / 2 - 8), clamp(p.y * k + 5, 20, S * k - 12), px) }
   for (const d of liveDrops()) if (big) dropIcon(g, d.x * k, d.y * k, 1.15, time);
   if (me && live2 && squad > 1) for (const p of mates(me)) if (!p.out && p.fly !== 2) { E(g, p.x * k, p.y * k, big ? 10 : 11.5, big ? 10 : 11.5, '#17151f'); E(g, p.x * k, p.y * k, big ? 7 : 8, big ? 7 : 8, p.down && time % .6 < .3 ? '#ff5c6c' : TEAMC[p.mate]) }
+  if (big && live2) for (const m of pingSeen()) pingDot(g, m.x * k, m.y * k, m, 1.05);
   if (me && live2 && me.fly !== 2 && !me.out) { g.save(); g.translate(me.x * k, me.y * k); g.rotate(me.fly ? 0 : me.a); const s = big ? 1 : 1.15; g.scale(s, s); g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = '#17151f'; const A = [[15, 0], [-9, -10], [-4, 0], [-9, 10]]; g.beginPath(); A.forEach(q => g.lineTo(...q)); g.closePath(); g.stroke(); Poly(g, A, '#ffd93b'); g.restore() }
 }
 const MW = 440;
@@ -37,4 +38,5 @@ function miniMap(g) {
   if (zone && next.r > 0 && !me.fly && Math.hypot(me.x - next.x, me.y - next.y) > next.r) { const [u, v, o, a] = edge(next.x, next.y); if (o) { g.save(); g.translate(u, v); g.rotate(a); g.lineJoin = 'round'; g.lineWidth = 6; g.strokeStyle = '#1c242d'; const A = [[17, 0], [-9, -13], [-9, 13]]; g.beginPath(); A.forEach(q => g.lineTo(...q)); g.closePath(); g.stroke(); Poly(g, A, '#ffffff'); g.restore() } }
   if (squad > 1) for (const p of mates(me)) if (!p.out && !p.fly) { const [u, v, o] = edge(p.x, p.y); if (o) { E(g, u, v, 12, 12, '#17151f'); E(g, u, v, 8.4, 8.4, p.down ? '#ff5c6c' : TEAMC[p.mate]) } }
   for (const d of liveDrops()) { const [u, v] = edge(d.x, d.y); dropIcon(g, u, v, 1.3, time) }
+  for (const m of pingSeen()) { if (m.fol && m.o === me) continue; const [u, v] = edge(m.x, m.y); pingDot(g, u, v, m, 1.35) }
 }
