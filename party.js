@@ -1,3 +1,4 @@
+(() => {
 // Your lobby: up to four friends stand next to each other, everybody presses Ready, and the one who opened it takes all of them to the same island, as one team.
 // A lobby is a room with a name nobody can guess. It only reaches the friends you invite. Each page says who it is, what it wears and whether it is ready; the page of whoever was there first decides.
 if (window.ACC?.ok) {
@@ -70,3 +71,5 @@ if (window.ACC?.ok) {
   // after a reload you are back in the same lobby
   ACC.wait.then(async u => { let [id, a] = ['', 0]; try { [id, a] = (sessionStorage.getItem('zrlobby') || '').split('|') } catch (e) { } if (!u || ACC.guest || !/^pty-[a-z0-9]{10,16}$/.test(id)) return; for (let i = 0; i < 80 && !(NET.room && NET.on); i++) await later(150); if (NET.room && !PT.room) enterP(id, false, Math.min(999, Math.max(0, +a | 0))) })
 }
+
+})();

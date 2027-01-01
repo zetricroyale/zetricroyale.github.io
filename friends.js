@@ -1,3 +1,4 @@
+(() => {
 // Friends: a list at the side of the screen, requests, who is online, and going to play together.
 // The server keeps one word about each pair of players (see net.js). Everything else, like the name, the look and what somebody is doing, comes from that player.
 if (window.ACC?.ok) {
@@ -73,3 +74,5 @@ if (window.ACC?.ok) {
   ACC.wait.then(async u => { if (!u || ACC.guest) return; for (let i = 0; i < 60 && !NET.uid; i++) await later(200); ACC.fr.claim().catch(() => { }); ACC.fr.watch(change); ACC.fr.invites(invited) });
   setInterval(draw, 1000)
 }
+
+})();

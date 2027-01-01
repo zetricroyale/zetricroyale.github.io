@@ -1,3 +1,4 @@
+(() => {
 // The website's own part of the menu: making an account, signing in and out.
 {
   const box = (...k) => { document.querySelector('.dlg.acc')?.remove(); const d = dialog(...k); d.classList.add('acc'); return d }, shut = () => document.querySelector('.dlg.acc')?.remove();
@@ -22,3 +23,5 @@
   function del() { err.textContent = ''; const o = field('Your password', 'password', 'current-password'); box(el('h3', '', 'Delete your account?'), el('p', '', 'Your level, coins, diamonds and cosmetics are gone for good. This cannot be undone.'), o, err, el('div', 'row', btn('Delete it', 'bad2', b => go(b, 'Deleting', async () => { NET.write = false; try { await ACC.remove(o.i.value) } catch (e) { NET.write = true; throw e } write(keepHere()); location.reload() })), btn('Back', 'big', mine))) }
   if (ACC.ok) { const c = el('button', 'chip'); c.id = 'acc'; c.hidden = true; $('gear').before(c); c.onclick = () => { audio(); snd('click', .8); ACC.guest ? join() : mine() }; ACC.wait.then(u => { c.hidden = false; c.textContent = !u ? 'Offline' : ACC.guest ? 'Sign in' : ACC.name; c.title = !u ? 'No connection. You can still play' : ACC.guest ? 'Save your progress with an account' : 'Your account'; if (!u) c.onclick = () => say2('No connection right now. You can still play') }) }
 }
+
+})();

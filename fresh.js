@@ -1,3 +1,4 @@
+(() => {
 // A newer version of the game: the page gets it by itself as soon as you are in the lobby and not in the middle of something. Old and new pages can not play together, so nobody should sit on an old one.
 if (/^\d{12}$/.test(window.ZR_V || '')) {
   let next = '', busy = false, asked = 0, note = null; const was = () => { try { return JSON.parse(sessionStorage.getItem('zrnew')) || {} } catch (e) { return {} } };
@@ -10,3 +11,5 @@ if (/^\d{12}$/.test(window.ZR_V || '')) {
     if (document.querySelector('.dlg,#pmw,#banned') || MOD.box || PMQ.room || document.activeElement?.matches?.('input') || note) return; note = el('div', 'card', el('b', '', 'The game has an update'), el('small', '', 'Getting it now. You keep everything.')); note.id = 'upn'; note.setAttribute('role', 'status'); document.body.append(note); setTimeout(() => { if (state === 'menu') go(); else { note.remove(); note = null } }, document.hidden ? 200 : 2200)
   }, 1000)
 }
+
+})();
