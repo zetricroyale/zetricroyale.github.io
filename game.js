@@ -7,7 +7,7 @@ let P = [], me = null, items = [], shots = [], fx = [], nums = [], marbles = [],
 const keys = {}, mouse = { x: 0, y: 0, down: false }, touch = { on: false, mx: 0, my: 0, ax: 0, ay: 0, fire: false };
 let save = { games: 0, wins: 0, best: 0, outs: 0, folk: 0, look: { ...PLAIN }, wrap: {}, emote: 'wave', got: {}, coins: 0, xp: 0, name: '', own: {}, fit: {}, diff: 1, mode: 0, keys: {}, hist: [], day: '', tasks: [], spot: null, sfx: 80, mus: 60, shake: true, nums: true, high: true, dmg: 0 };
 try { Object.assign(save, JSON.parse(localStorage.getItem('lastlantern') || '{}')) } catch (e) { }
-const FLIP = .6, RV = 378, REST = .15, FIX = .7, SIP = 9.5, JUICE = [10, 10, 20, 20, 40], MODES = [{ n: 'Solos', s: 'On your own', k: 1 }, { n: 'Duos', s: 'You and a partner', k: 2 }, { n: 'Squads', s: 'Teams of four', k: 4 }], TEAMC = ['#ffd93b', '#5fd0ff', '#ff9ad0', '#8dff9a'];
+const FLIP = .68, RV = 378, REST = .15, FIX = .7, SIP = 9.5, JUICE = [10, 10, 20, 20, 40], MODES = [{ n: 'Solos', s: 'On your own', k: 1 }, { n: 'Duos', s: 'You and a partner', k: 2 }, { n: 'Squads', s: 'Teams of four', k: 4 }], TEAMC = ['#ffd93b', '#5fd0ff', '#ff9ad0', '#8dff9a'];
 let squad = 1, hitM = null, hurtFrom = [];
 folk = clamp(save.folk | 0, 0, 7); const DIFF = [{ n: 'Easy', s: 'Slow and gentle', d: .32, k: .72, pay: .7 }, { n: 'Normal', s: 'A fair scrap', d: .5, k: 1, pay: 1 }, { n: 'Hard', s: 'They aim well', d: .85, k: 1.45, pay: 1.5 }]; let track = () => { };
 let stored = null; const store = () => { try { localStorage.setItem('lastlantern', JSON.stringify(save)) } catch (e) { } if (stored) stored() };
@@ -17,11 +17,11 @@ const vol = p => me ? clamp(1 - dist(p, me.out && watch ? watch : me) / 900, 0, 
 let popFrom = null; function drop(x, y, o) { items.push({ x, y, ...o, born: popFrom ? time : -9, sx: popFrom ? popFrom.x : x, sy: popFrom ? popFrom.y : y }); return true }
 function openSpot(x, y, sp) { for (let i = 0; i < 40; i++) { const p = { x: clamp(x + rnd(-sp, sp), 60, S - 60), y: clamp(y + rnd(-sp, sp), 60, S - 60) }, t = terrAt(p.x, p.y); if (t !== 2 && !near(p.x, p.y, 22).length) return p } const c = freeCell(x, y); return { x: c % NN * NC + 20, y: (c / NN | 0) * NC + 20 } }
 const ally = (a, b) => a && b && a.team === b.team, mates = p => P.filter(q => q !== p && q.team === p.team), teamsLeft = () => new Set(P.filter(p => !p.out).map(p => p.team)).size;
-// for a moment at the top of the jump roll shots go under you, the rest of it you can be hit
+// a jump roll makes you hard to hit because you are fast, not because shots pass through you
 // the 10% of a perfect roll also counts on foot until the chain breaks
 const quick = p => p.boost && (p.roll > 0 || time - (p.landT ?? -9) <= BEAT[1]);
 function sparkle(p, dt) { if (quick(p) && p.moving && dist(p, view) < 1100) for (let n = dt * 60 + Math.random() | 0; n-- > 0;) fx.push({ k: 'spk', x: p.x - (p.rx || 0) * 22 + rnd(-9, 9), y: p.y - 20 - (p.ry || 0) * 14 + rnd(-14, 14), t: .8, m: .8, r: rnd(4.5, 9.5), c: Math.random() < .5 ? '#ffc61f' : '#ffffff' }) }
-const evade = p => p.roll > FLIP * .62 && p.roll < FLIP * .83;
+const evade = () => false;
 function makeP(x, y, k, name, bot) { const wr = bot && Math.random() < .45 ? pickOf(WRAPS.filter(w => !w.gem)).id : 'none'; return { look: k, wrapOn: bot ? () => wr : w => save.wrap[w] || 'none', x, y, name, bot, r: R0, hp: 100, pads: 0, padhp: 0, padmax: 0, tea: 25, team: 0, mate: 0, down: false, rev: 0, patch: 0, bang: 0, gas: 0, marble: 0, ammo: { light: 0, medium: 0, shell: 0, heavy: 0, nade: 0 }, guns: [null, null], slot: 2, a: rnd(0, TAU), cd: 0, rel: 0, roll: 0, rcd: 0, slip: 0, swing: 0, kick: 0, flash: 0, drink: false, patching: 0, outs: 0, dmg: 0, vx: 0, vy: 0, out: false, think: Math.random(), skill: rnd(.6, 1.25) * DIFF[save.diff].k, pop: 0, fly: 0, seenT: 0, bloom: 0 } }
 function newMatch() {
   buildWorld(); items = []; shots = []; fx = []; nums = []; marbles = []; bangs = []; clouds = []; feed = []; watch = null; time = 0; HOUSES.forEach(h => h.fade = 1);
@@ -39,14 +39,13 @@ function say(s, t = 3) { note = { s, t } }
 
 // ---------- actions ----------
 const busy = p => p.out || p.down || p.roll > 0 || p.slip > 0 || p.pop > 0;
-// A gun fires at any moment of a roll, also in the air. Only a melee swing waits until the feet are nearly down, and bots never shoot out of a roll.
-const FREE = .3, tied = p => p.out || p.down || p.slip > 0 || p.pop > 0 || p.roll > FLIP * FREE && (p.bot || !gunOf(p));
+// While you go round your weapon goes round with you, so nothing fires, swings or flies. The moment the feet are down (the last FREE of the roll) everything works again, and a click made on the way counts right then.
+const FREE = .125, tied = p => p.out || p.down || p.slip > 0 || p.pop > 0 || p.roll > FLIP * FREE;
 // how high the gun is carried right now in a roll, so flash, shell and bullet leave from the barrel
-const riseOf = p => { if (!(p.roll > 0)) return 0; const k = 1 - p.roll / FLIP, back = (p.rf || 1) * (p.fc || 1) < 0; return (along(ROLL.h, k) - along(ROLL.sq, k) * 26 - 27 + (back ? Math.sin(clamp((k - .42) / .34, 0, 1) * Math.PI) * 17 : 0)) * PS };
-// grenades and marbles leave the hand at any moment, also in the middle of a roll
-const cantThrow = p => p.out || p.down || p.slip > 0 || p.pop > 0 || !!p.cart;
+const riseOf = p => { if (!(p.roll > 0)) return 0; const k = 1 - p.roll / FLIP; return (along(ROLL.h, k) - along(ROLL.sq, k) * 26 - 27) * PS };
+const cantThrow = p => tied(p) || !!p.cart;
 const gunOf = p => p.slot < 2 ? p.guns[p.slot] : null;
-function startReload(p) { const u = gunOf(p); if (!u || p.down || p.rel > 0 || u.mag >= GUNS[u.w].mag || p.ammo[GUNS[u.w].a] <= 0) return; p.rel = p.relT = GUNS[u.w].rel * (p.bot ? 1.8 : 1); p.drink = false; if (p === me) relSnd(u.w) }
+function startReload(p) { const u = gunOf(p); if (!u || p.down || p.roll > 0 || p.rel > 0 || u.mag >= GUNS[u.w].mag || p.ammo[GUNS[u.w].a] <= 0) return; p.rel = p.relT = GUNS[u.w].rel * (p.bot ? 1.8 : 1); p.drink = false; if (p === me) relSnd(u.w) }
 // Changing weapons works the way it does in the game this one looks up to: guns take .4 s to come up, melee weapons and grenades .25 s.
 // The new weapon waits for that and for nothing else, so a shotgun blast can be followed by the other gun. Every gun remembers its own last shot, so swapping back and forth never makes it faster.
 // Hold the trigger, or click early, and it fires the moment it is up. Juice and plates go on while you swap, a reload stops.
@@ -57,15 +56,15 @@ function setSlot(p, s) { if (s < 2 && !p.guns[s] || s === 3 && !thrOf(p) || p.sl
 const inHand = p => p.drT > 0 && p.was && 1 - p.drT / p.drM < .38 ? p.was : holds(p);
 // the jump roll goes the way you move, head first. After landing you need a short breath (REST) before the next one.
 // Perfect roll: press again the moment you touch the ground (PERF), or on the beat of about 65 to 70 a minute (BEAT, seconds after landing), and you are off at once, 10% faster, with sparkles behind you. It lasts as long as you keep the rhythm. Mashing the key never counts.
-const PERF = .1, BEAT = [.2, .42];
+const PERF = .1, BEAT = [.155, .4];
 // a press of the roll key. 0: wait, 1: a normal roll, 2: a perfect one
 function rollTap(p, t) { const calm = t - (p.tap ?? -9) > .32; p.tap = t; p.calm = false; if (p.roll > 0) { p.rq = t; p.calm = calm; return 0 } const g = t - (p.landT ?? -9); if (calm && (g <= PERF || g >= BEAT[0] && g <= BEAT[1])) return 2; if (p.rcd > 0) { p.rq = t; return 0 } return 1 }
 // asked every moment on the ground: a press a hair before landing is still on time, any other early press rolls once the breath is over
 function rollDue(p, t, held) { const e = t - (p.rq ?? -9); if (p.calm && e < .05) return 2; return p.rcd <= 0 && (held || e < REST + .2) ? 1 : 0 }
 function flipOff(p, dx, dy, neat) { p.boost = !!neat; const l = Math.hypot(dx, dy), f = p.fc || (Math.cos(p.a) < 0 ? -1 : 1); if (l) { dx /= l; dy /= l } p.roll = FLIP; p.rx = dx; p.ry = dy; p.rf = Math.abs(dx) > .3 ? Math.sign(dx) : f }
 // in the air your keys are in full control: turn, reverse or stop at any point. You look where you aim, the body tumbles the way you travel.
-function steer(p, dx, dy, dt) { const l = Math.hypot(dx, dy), k = 1 - Math.exp(-(l ? 38 : 13) * dt), m = Math.max(1, l), q = 1 - p.roll / FLIP; p.rx = lerp(p.rx, dx / m, k); p.ry = lerp(p.ry, dy / m, k); if (Math.abs(p.rx) > .4 && (q < .08 || q > .8)) p.rf = Math.sign(p.rx) }
-function doRoll(p, dx, dy, neat) { if (neat && !p.bot) p.rcd = 0; if (busy(p) || p.bot && p.drink || p.rcd > 0 || p.cart || terrAt(p.x, p.y) === 2) return; flipOff(p, dx, dy, p.bot ? Math.random() < .25 : neat); p.rcd = p.bot ? 1.6 : FLIP + REST; p.calm = false; p.rq = -9; p.drink = false; p.patching = 0; p.help = null; puff(p.x, p.y, 4, '#d9c8a8'); { const v = p === me ? 1 : vol(p) * .5; snd('roll', .5*v, {p}); if (p.boost) { snd('perfect', .6*v, {p}) } } }
+function steer(p, dx, dy, dt) { const l = Math.hypot(dx, dy), k = 1 - Math.exp(-(l ? 38 : 13) * dt), m = Math.max(1, l), q = 1 - p.roll / FLIP; p.rx = lerp(p.rx, dx / m, k); p.ry = lerp(p.ry, dy / m, k); if (Math.abs(p.rx) > .4 && (q < .05 || q > .9)) p.rf = Math.sign(p.rx) }
+function doRoll(p, dx, dy, neat) { if (neat && !p.bot) p.rcd = 0; if (busy(p) || p.bot && p.drink || p.rcd > 0 || p.cart || terrAt(p.x, p.y) === 2) return; flipOff(p, dx, dy, p.bot ? Math.random() < .25 : neat); p.rcd = p.bot ? 1.6 : FLIP + REST; p.calm = false; p.rq = -9; p.drink = false; p.patching = 0; p.rel = 0; p.lq = null; p.help = null; puff(p.x, p.y, 4, '#d9c8a8'); { const v = p === me ? 1 : vol(p) * .5; snd('roll', .5*v, {p}); if (p.boost) { snd('perfect', .6*v, {p}) } } }
 function landed(p) { p.landT = time; for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; fx.push({ k: 'puff', x: p.x + Math.cos(a) * 9, y: p.y + Math.sin(a) * 4, vx: Math.cos(a) * 95, vy: Math.sin(a) * 34, t: .34, m: .34, r: 4.4, c: '#e0d3b4' }) } snd('land', (p===me?.45:.3*vol(p)), {p}) }
 // ---- aiming ----
 // Standing still the first shot goes where the cursor is. Every shot opens the spread, half a second of patience closes it again.
@@ -73,7 +72,7 @@ function landed(p) { p.landT = time; for (let i = 0; i < 7; i++) { const a = i /
 const SCOPE = { 4: .64, 8: .76 }, scoped = p => { const u = p.creep && gunOf(p); return u && SCOPE[u.w] || 1 };
 const spreadOf = p => { const u = gunOf(p); if (!u) return 0; const w = GUNS[u.w]; return w.spread * (w.pel > 1 ? .8 + p.bloom * .35 : (p.moving ? .42 : .06) + p.bloom * 1.35) * (p.creep ? .6 : 1) }, rangeOf = p => { const u = gunOf(p); return u ? GUNS[u.w].rng * (scoped(p) < 1 ? 1.22 : 1) : 0 };
 function fire(p) {
-  if (p.slot === 3 && p.roll > 0 && !cantThrow(p) && p.cd <= 0) return useThrow(p); if (tied(p) || p.cd > 0 || p.cart || p.drink) return; if (p.slot === 3) return useThrow(p); const u = gunOf(p); p.patching = 0; p.help = null;
+  if (tied(p) || p.cd > 0 || p.cart || p.drink) return; if (p.slot === 3) return useThrow(p); const u = gunOf(p); p.patching = 0; p.help = null;
   if (!u) {
     // chop, slash back, then a full circle that reaches further. A pause of a second starts over
     const n = p.sw && time - p.swT < 1 ? (p.sw.n + 1) % 3 : 0, up = Math.sin(p.a), d3 = n === 2; p.sw = { n, d: Math.abs(up) > .766 ? Math.sign(up) : 0 }; p.swT = time; p.swD = d3 ? .42 : .32; p.cd = d3 ? .5 : .4; p.swing = 1; p.vx += Math.cos(p.a) * (d3 ? 150 : 95); p.vy += Math.sin(p.a) * (d3 ? 150 : 95); snd('swing', .6*vol(p), {p, r:d3?.86:1+n*.08}); 
@@ -258,7 +257,7 @@ function update(dt) {
     if (p.bot) brain(p, dt); else if (state === 'play') {
       let dx = dirX() + touch.mx, dy = dirY() + touch.my;
       if (touch.on) { if (touch.ax || touch.ay) { p.a = Math.atan2(touch.ay, touch.ax); p.aimd = padOn ? Math.hypot(padAim.x, padAim.y) / view.z : 300; p.aimT = time; p.aimQ = null; let b = null, m = .2; for (const q of P) if (q !== p && !q.out && !ally(p, q) && dist(p, q) < 620) { let d = Math.atan2(q.y - 6 - p.y, q.x - p.x) - p.a; d = Math.atan2(Math.sin(d), Math.cos(d)); if (Math.abs(d) < m && sees(p, q)) { m = Math.abs(d); b = d; p.aimQ = q } } if (b !== null) p.a += b * .8 } else if (aimHeld(p)) { const q = p.aimQ; if (q && !q.out && !q.fly && (p.roll > 0 || time - (p.landT ?? -9) < .6) && dist(p, q) < 620 && sees(p, q)) p.a = Math.atan2(q.y - 6 - p.y, q.x - p.x) } else if (dx || dy) p.a = Math.atan2(dy, dx) } else { const wx = view.x + (mouse.x - cv.clientWidth / 2) / view.z, wy = view.y + (mouse.y - cv.clientHeight / 2) / view.z; p.a = Math.atan2(wy - (p.y - GUNY), wx - p.x); p.aimd = Math.hypot(wx - p.x, wy - p.y) }
-      if (p.emote && (dx || dy || mouse.down || touch.fire || p.roll > 0 || p.drink || time - (p.hitT || -9) < .2)) p.emote = null; p.indx = dx; p.indy = dy; if (p.roll <= 0) { const n = rollDue(p, time, keys[keyOf('roll')]); if (n) doRoll(p, dx, dy, n > 1) } if (p.roll > 0 && time - (p.uq ?? -9) < .4) scoop(p); if (p.cart) drive(p, dx, dy, dt); else walk(p, dx, dy, dt); if (p.drink && !p.cart && time - (p.fq ?? -9) < .1) p.drink = false; if (mouse.down || touch.fire) { fire(p); if (!tied(p)) p.fq = -9 } else if (time - (p.fq ?? -9) < (p.roll > 0 && !gunOf(p) ? .9 : .45)) { if (!tied(p) || p.slot === 3) { const n = p.cd; fire(p); if (p.cd !== n || n <= 0 && !(p.rel > 0)) p.fq = -9 } } else p.dry = 0;
+      if (p.emote && (dx || dy || mouse.down || touch.fire || p.roll > 0 || p.drink || time - (p.hitT || -9) < .2)) p.emote = null; p.indx = dx; p.indy = dy; if (p.roll <= 0) { const n = rollDue(p, time, keys[keyOf('roll')]); if (n) doRoll(p, dx, dy, n > 1) } if (p.lq) lateAct(p); if (p.roll > 0 && time - (p.uq ?? -9) < .4) scoop(p); if (p.cart) drive(p, dx, dy, dt); else walk(p, dx, dy, dt); if (p.drink && !p.cart && time - (p.fq ?? -9) < .1) p.drink = false; if (mouse.down || touch.fire) { fire(p); if (!tied(p)) p.fq = -9 } else if (time - (p.fq ?? -9) < (p.roll > 0 ? .72 : .45)) { if (!tied(p)) { const n = p.cd; fire(p); if (p.cd !== n || n <= 0 && !(p.rel > 0)) p.fq = -9 } } else p.dry = 0;
     }
     p.mx = lerp(p.mx || 0, (p.x - ox) / dt, .2); if (p.down && Math.abs(p.mx) > 9) p.cf = Math.sign(p.mx); p.my = lerp(p.my || 0, (p.y - oy) / dt, .2);
     { const v = p.moving && p.slip <= 0 && !p.cart ? Math.hypot(p.x - ox, p.y - oy) / dt : 0, s0 = Math.floor((p.ph || 0) / Math.PI); stride(p, v, dt, (p.mx || 0) * Math.cos(p.a) < -20); walkSnd(p, s0); if (p.gait > .8 && p.roll <= 0 && !p.wet && !p.creep && Math.floor(p.ph / Math.PI) !== s0 && terrAt(p.x, p.y) !== 4 && me && dist(p, me) < 700) fx.push({ k: 'puff', x: p.x - Math.sign(p.mx || 0) * 5, y: p.y, vx: -(p.mx || 0) * .08, vy: -8, t: .32, m: .32, r: 2.4, c: '#d9cfb4' }) }
@@ -397,8 +396,11 @@ const KEYS0 = { up: 'KeyW', left: 'KeyA', down: 'KeyS', right: 'KeyD', roll: 'Sp
 const dirX = () => (keys[keyOf('right')] || keys.ArrowRight ? 1 : 0) - (keys[keyOf('left')] || keys.ArrowLeft ? 1 : 0), dirY = () => (keys[keyOf('down')] || keys.ArrowDown ? 1 : 0) - (keys[keyOf('up')] || keys.ArrowUp ? 1 : 0);
 const keyOf = a => save.keys?.[a] || KEYS0[a], actOf = c => Object.keys(KEYS0).find(a => keyOf(a) === c) || FIXED[c];
 const codeName = c => c.startsWith('Key') ? c.slice(3) : c.startsWith('Mouse') ? { 1: 'Middle click', 2: 'Right click' }[c[5]] || 'Mouse ' + (+c[5] + 1) : ({ ShiftLeft: 'Shift', ShiftRight: 'R Shift', ControlLeft: 'Ctrl', ControlRight: 'R Ctrl', AltLeft: 'Alt', AltRight: 'R Alt', CapsLock: 'Caps', Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\' }[c] || c.replace('Digit', '').replace('Numpad', 'Num ')), keyName = a => padOn ? { use: 'X', tea: 'Y', patch: 'B', roll: 'A', load: 'X' }[a] || '' : codeName(keyOf(a));
+// what you ask for in the middle of a roll happens when your feet are down
+const LATER = ['bang', 'gasb', 'marb', 'load', 'tea', 'patch'], lateAct = p => { const a = p.lq; if (a && !tied(p) && (p.roll <= 0 || LATER.indexOf(a) < 3)) { p.lq = null; act(a) } };
 function act(a) {
   if (state !== 'play' || me.out) return; if (me.fly) { if (a === 'roll' || a === 'use') jumpOff(me); if (a === 'map') { $('full').hidden = !$('full').hidden; if (!$('full').hidden) say('Click the map to mark a landing spot', 3) } return } if (a === 'map') { if (invOn) openInv(false); return void ($('full').hidden = !$('full').hidden) } if (a === 'creep' && touch.on) { touch.creep = !touch.creep; document.querySelector('[data-act=creep]')?.classList.toggle('on', touch.creep); return } if (me.down) return; if (a === 'inv') return openInv();
+  if (me.roll > 0 && (LATER.indexOf(a) > 2 || LATER.includes(a) && tied(me))) return void (me.lq = a);
   if (a === 'roll') { const n = rollTap(me, time); if (n) doRoll(me, me.indx || 0, me.indy || 0, n > 1) } if (a === 'use') use(me);
   if (a === 'tea') { if (me.drink) me.drink = false; else if (me.tea < 1) say('No juice left', 1.2); else if (me.hp >= 100) say('Health is full', 1); else if (!me.cart && !busy(me)) { me.drink = true; me.rel = 0; me.patching = 0; me.help = null } }
   if (a === 'patch') { if (me.patching > 0) me.patching = 0; else if (!me.padmax) say('Find a vest first', 1.2); else if (me.pads >= me.padmax) say('Armor is full', 1); else if (me.patch < 1) say('No armor plates', 1.2); else if (!me.cart && !busy(me)) { me.patching = FIX; me.drink = false; me.rel = 0 } }
