@@ -11,7 +11,7 @@ const HI = {
 };
 const hi = (c, f, a) => { const q = c.getContext('2d'), k = c.width / 26; q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, c.width, c.height); q.setTransform(k, 0, 0, k, c.width / 2, c.height / 2); f(q, a) };
 // a round portrait: just the head, looking right
-const headPic = (c, look, t = 0) => { const q = c.getContext('2d'), k = c.width / 43; q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, c.width, c.height); q.save(); q.beginPath(); q.arc(c.width / 2, c.height / 2, c.width / 2, 0, TAU); q.clip(); q.translate(c.width / 2 - k, c.height / 2 + k * 41.5); q.scale(k, k); drawFolk(q, look, 0, 0, 0, t, { gun: null, noShadow: true, res: 6 }); q.restore() };
+const headPic = (c, look, t = 0, full) => { const q = c.getContext('2d'), k = c.width / 50; q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, c.width, c.height); q.save(); if (!full) { q.beginPath(); q.arc(c.width / 2, c.height / 2, c.width / 2, 0, TAU); q.clip() } q.translate(c.width / 2 - k, c.height / 2 + k * 46); q.scale(k, k); drawFolk(q, look, 0, 0, 0, t, { gun: null, noShadow: true, res: 6 }); q.restore() };
 (function build() {
   buildSlots();
   $('ammo').append(...['light', 'medium', 'shell', 'heavy', 'nade'].map(a => { const e = el('span', '', pic(60, 60, c => iconItem(c, { k: 'ammo', a, n: 30 })), el('b', '', '0')); e.dataset.a = a; return e }));

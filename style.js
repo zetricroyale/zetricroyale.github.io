@@ -1,5 +1,5 @@
-// The look: a clean cartoon. Flat, bright colours with one shadow tone, a smooth dark edge round people, guns and loot,
-// and no edge round the town unless you turn it on in the settings.
+// The look: a clean cartoon cut out of flat paper. One bright tone and one darker tone for people, guns and loot, without any edge.
+// The town can get a dark edge in the settings.
 const OUT = '#2b2733';
 let LINES = 0; // while a sprite is being painted: how strong the lines between its parts are
 const lineC = {}, toneC = {};
@@ -22,4 +22,4 @@ function inked(c, k, ink, kind) {
 }
 // which edge a sprite gets, by its name
 const PLAINT = /^(beam|glow|rays|tr#|flash|stk|isle|Tcloud|smoke|Tpaper|wall)/;
-function finishOf(key) { if (PLAINT.test(key)) return null; if (key.startsWith('it_')) return [1.4]; if (key.startsWith('gun')) return [.7]; return [key.startsWith('roof') ? 2.4 : 1.9, 'town'] }
+function finishOf(key) { if (PLAINT.test(key)) return null; if (key.startsWith('it_') || key.startsWith('gun')) return null; return [key.startsWith('roof') ? 2.4 : 1.9, 'town'] }

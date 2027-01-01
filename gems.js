@@ -77,7 +77,6 @@ const GBACK = {
   if (p.t === 'spacep') { for (const y of [1.2, 5]) line(g, shd(a), .9, [-2.8, y], [2.8, y + .5]); B(g, -2.9, 6.6, 5.8, 1.6, .4, b) } if (p.t === 'neonp') for (const [w, q] of [[2.2, b + '55'], [.9, b]]) line(g, q, w, [-1.4, -1.6], [-1.2, 9]);
   if (s.t === 'furb') for (const x of [-2.2, 0, 2.2]) { E(g, x, 6.3, 1.9, 1.8, shd('#ffffff')); E(g, x - .2, 6, 1.7, 1.5, '#ffffff') } if (s.t === 'moonb') B(g, -3.4, 4, 6.8, 2, .9, '#ffffff') } }
 
-{ const f = paintGlasses, y = -43.2; paintGlasses = (g, c) => { if (c.t !== 'nvis') return f(g, c); const V = q => { q.moveTo(-7, y - 4.2); q.lineTo(14.6, y - 4.6); q.lineTo(14.2, y + 3.2); q.lineTo(2, y + 4.2); q.lineTo(-7, y + 1.4) }; flat(g, c.a + '50', q => { q.moveTo(-8, y - 5.4); q.lineTo(15.6, y - 5.8); q.lineTo(15.2, y + 4.2); q.lineTo(2, y + 5.4); q.lineTo(-8, y + 2.4) }); flat(g, c.a, V); clipTo(g, V, () => { flat(g, '#2a0f4a', q => { q.moveTo(-1, y - 3); q.lineTo(13.4, y - 3.4); q.lineTo(13, y + 2.2); q.lineTo(1.6, y + 3) }); [1.2, 2.6, 1.6, 3.4, 2.2, 3, 1.4].forEach((h, i) => B(g, .8 + i * 1.7, y - h / 2, 1.1, h, .3, c.b)) }); line(g, '#ffffffb0', .8, [0, y - 3.8], [9, y - 4.1]) } }
 
 // ---- hats ----
 Object.assign(COVER, { dragonh: 2, kabuto: 1, dome: 2, ncow: 1 });
