@@ -61,7 +61,7 @@ function words(g, s, x, y, px, c) { g.font = `400 ${px}px 'Lilita One',sans-seri
 
 // ---- the controller's pointer in every menu: left stick moves it, A clicks, B goes back, the right stick scrolls ----
 const padC = $('pcur'); let padP = { x: innerWidth / 2, y: innerHeight / 2 }, padOver = null;
-const inMenus = () => state === 'menu' || !$('end').hidden || state === 'pre' && false;
+const inMenus = () => state === 'menu' || !$('end').hidden || state === 'pre' && !!($('frp') && !$('frp').hidden || $('frn'));
 function padMenu(dt) {
   const on = padOn && inMenus(); padC.hidden = !on; document.body.classList.toggle('padp', on); if (!on) { padOver?.classList.remove('pov'); padOver = null; return }
   const l = Math.hypot(touch.mx, touch.my), v = 260 + l * l * 900; padP.x = clamp(padP.x + touch.mx * v * dt, 4, innerWidth - 4); padP.y = clamp(padP.y + touch.my * v * dt, 4, innerHeight - 4); padC.style.transform = `translate(${padP.x - 32}px,${padP.y - 32}px)`;
