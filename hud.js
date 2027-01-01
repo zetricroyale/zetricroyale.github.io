@@ -1,5 +1,5 @@
 // The match screen: map strip, clock, kill feed, life, slots, ammo, prompts. And the few panels on the waiting island.
-const EDGE = '#17151f', SLOTC = { tea: '#ff6f6a', patch: '#5aa9ff', bang: '#7fd85a', marble: '#ffe14d' };
+const EDGE = '#17151f', SLOTC = { tea: '#ff6f6a', patch: '#5aa9ff', bang: '#7fd85a', gas: '#a6f03c', marble: '#ffe14d' };
 const bright = c => blend(c, '#ffffff', .42), txt = (id, s) => { const e = $(id); if (e.textContent !== s) e.textContent = s }, mmss = s => `${Math.max(0, s) / 60 | 0}:${String(Math.max(0, Math.floor(s)) % 60).padStart(2, '0')}`;
 // little pictures, each with one dark edge so they read on snow, grass or road
 const edged = (g, f) => { g.save(); g.lineJoin = g.lineCap = 'round'; f(true); f(false); g.restore() };
@@ -19,7 +19,7 @@ const headPic = (c, look, t = 0) => { const q = c.getContext('2d'), k = c.width 
 })();
 
 // ---------- who got whom ----------
-const wpnPic = w => pic(116, 52, c => { if (typeof w === 'number') return iconGun(c, w, 1); if (w === 'bat') return iconGun(c, -1, 0, 0, wpnPic.m); const q = c.getContext('2d'); if (w === 'boom') return iconItem(c, { k: 'bang', n: 1 }); q.setTransform(2, 0, 0, 2, 58, 26); w === 'storm' ? HI.storm(q, true) : HI.skull(q) });
+const wpnPic = w => pic(116, 52, c => { if (typeof w === 'number') return iconGun(c, w, 1); if (w === 'bat') return iconGun(c, -1, 0, 0, wpnPic.m); const q = c.getContext('2d'); if (w === 'boom' || w === 'gas') return iconItem(c, { k: w === 'gas' ? w : 'bang', n: 1 }); q.setTransform(2, 0, 0, 2, 58, 26); w === 'storm' ? HI.storm(q, true) : HI.skull(q) });
 const who = (p, cls) => el('span', 'p ' + cls, pic(52, 52, c => headPic(c, p.look)), el('b', '', p === me ? save.name || 'You' : p.name));
 function feedRow(f) { if (f.el) return f.el; if (!f.to) return f.el = el('div', 'fr say', f.s); const e = el('div', 'fr' + (f.to === me ? ' me' : ''), f.by ? who(f.by, f.by === me ? 'mine' : '') : null, el('span', 'w' + (typeof f.w === 'number' || f.w === 'bat' ? '' : ' sm'), (wpnPic.m = f.by?.look.melee, wpnPic(f.w))), who(f.to, f.to === me ? 'mine' : '')); return f.el = e }
 const tell = f => { feed.unshift({ t: 7, ...f }); feed.length = Math.min(feed.length, 6) };
@@ -66,7 +66,7 @@ function hud(dt) {
   // slots
   const cur = gunOf(me); slotsNow();
   for (const e of $('ammo').children) { const a = e.dataset.a, v = String(me.ammo[a] || 0), b = e.lastChild; if (b.textContent !== v) b.textContent = v; e.classList.toggle('on', !!cur && GUNS[cur.w].a === a); e.classList.toggle('dim', !!cur && GUNS[cur.w].a !== a); if (a === 'nade') e.hidden = !+v && !me.guns.some(u => u && GUNS[u.w].a === a) }
-  const wk = me.slot + (cur ? cur.w + '.' + cur.r : ''); if (wnK !== wk) { wnK = wk; const e = $('wname'); e.textContent = cur ? `${TIERS[cur.r].n} ${GUNS[cur.w].n}` : me.slot === 3 ? thrOf(me) === 'marble' ? 'Bananas' : 'Grenades' : meleeOf(me.look.melee).n; e.style.color = cur ? bright(TIERS[cur.r].c) : '#fff'; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go') }
+  const wk = me.slot + (cur ? cur.w + '.' + cur.r : me.slot === 3 ? thrOf(me) : ''); if (wnK !== wk) { wnK = wk; const e = $('wname'); e.textContent = cur ? `${TIERS[cur.r].n} ${GUNS[cur.w].n}` : me.slot === 3 ? THRN[thrOf(me) || 'bang'] : meleeOf(me.look.melee).n; e.style.color = cur ? bright(TIERS[cur.r].c) : '#fff'; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go') }
   // feed
   const rows = feed.map(feedRow), F = $('feed'); if (rows.length !== F.children.length || rows.some((r, i) => F.children[i] !== r)) { for (const c of [...F.children]) if (!rows.includes(c)) c.remove(); rows.forEach((r, i) => { if (F.children[i] !== r) F.insertBefore(r, F.children[i] || null) }) } feed.forEach(f => f.el.classList.toggle('off', f.t < .4));
 }

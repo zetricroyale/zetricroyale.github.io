@@ -18,6 +18,8 @@ const plaid5 = (g, a, b, c, x0 = -11, x1 = 11, y0 = -34, y1 = -6, s = 5.4) => { 
 const flower5 = (g, x, y, r, c, m = '#fff3a0') => { for (let k = 0; k < 5; k++) E(g, x + Math.cos(k * 1.257 + x) * r * .72, y + Math.sin(k * 1.257 + x) * r * .72, r * .56, r * .56, c); E(g, x, y, r * .36, r * .36, m) };
 const rib5 = (g, c, y0, y1, c2) => { g.fillStyle = c; g.fillRect(-11, y0, 22, y1 - y0); for (let x = -9; x < 10; x += 1.5) line(g, dk5(c, .3), .5, [x, y0], [x, y1]); if (c2) for (const y of [y0 + .7, y1 - 1.2]) line(g, c2, .8, [-11, y], [11, y]) };
 
+// art printed or sewn on a top, by the top's own name; closet.js and passwear.js fill it
+const ART5 = {};
 const CUT = {
   tee(g, c) {
     const { id, a, b, p } = c; cloth5(g, a, TEE, { p, under: () => { if (p === 'stripe') for (let y = -29.4; y < -8; y += 4.8) hem5(g, b, 2.3, y, 1.6); if (p === 'tie') pattern(g, 'tie', a, b) }, over: () => {
@@ -26,7 +28,7 @@ const CUT = {
       if (p === 'ringer') { [['#e8553a', -25.4], ['#f5a62f', -23], ['#3f9a8f', -20.6]].forEach(([q, y]) => hem5(g, q, 2.4, y, 1.3)); }
       if (p === 'lamp') { const d = g.createRadialGradient(3.2, -21.6, 1, 3.2, -21.6, 8); d.addColorStop(0, b + 'b0'); d.addColorStop(1, b + '00'); g.fillStyle = d; g.fillRect(-6, -31, 18, 20); B(g, .2, -25.4, 6, 7.6, 1.6, '#fff3dc'); B(g, 1, -24.6, 4.4, 6, 1.2, b); petal5(g, 3.2, -21.4, 2, 1.571, '#fff8dc'); Poly(g, [[-.6, -25], [7, -25], [3.2, -28.4]], '#fff3dc'); B(g, .4, -18.4, 5.6, 1.4, .6, '#fff3dc') }
       if (p === 'bolt') { E(g, 3.2, -22.4, 5, 5, '#1f5f5c'); Poly(g, [[4.8, -28.4], [-.4, -21.4], [2.6, -21.4], [1.2, -15.8], [7.2, -23.4], [4.2, -23.4]], '#1a3a3a'); Poly(g, [[4.5, -27.6], [.4, -21.9], [3.2, -21.9], [2, -17], [6.4, -22.9], [3.7, -22.9]], b) }
-      hem5(g, dk5(a, .3), .7, -13.2) } }); collar5(g, p === 'ringer' ? b : p === 'stripe' ? b : id === 'navy' ? '#f3f1f6' : mx(a, id === 'black' ? .16 : -.12))
+      ART5[id]?.(g, a, b, c); hem5(g, dk5(a, .3), .7, -13.2) } }); collar5(g, c.neck ? c.neck : p === 'ringer' ? b : p === 'stripe' ? b : id === 'navy' ? '#f3f1f6' : mx(a, id === 'black' ? .16 : -.12))
   },
   long(g, c) { const { a, b } = c; cloth5(g, a, TEE, { p: 1, under: () => { for (let y = -29; y < -8; y += 7.2) hem5(g, b, 3.6, y, 1.6) }, over: () => { pocketless(g) } }); flat(g, '#ffffff', q => { q.moveTo(-5.4, -33.4); q.lineTo(5.6, -33.4); q.lineTo(7, -28.6); q.lineTo(3.6, -30.4); q.lineTo(1.4, -27.4); q.lineTo(-1.6, -30.4); q.lineTo(-6.4, -29.4) }); line(g, '#b9b4c6', .6, [1.4, -27.4], [1.8, -24]); btn5(g, 1.8, -25.4, '#d9c08a', .6) },
   open(g, c) {
@@ -37,8 +39,8 @@ const CUT = {
   },
   hood(g, c) {
     const { id, a, b } = c, dim = id === 'hoodb', in5 = dim ? b : dk5(a, .5); cel(g, dk5(a, .12), q => { q.moveTo(-3, -33.6); q.bezierCurveTo(-10, -36, -14.4, -31, -11.6, -25.6); q.quadraticCurveTo(-8.6, -22.6, -4.6, -25.8) }, 1.4, 1.6); flat(g, in5, q => { q.moveTo(-3.4, -33); q.quadraticCurveTo(-9, -34, -10.4, -30); q.quadraticCurveTo(-7, -28.6, -4, -29.6) });
-    cloth5(g, a, JACK, { over: () => { if (dim) { E(g, 3.4, -21.6, 3.8, 3.8, b); E(g, 5, -22.6, 3.4, 3.4, a); spark(g, 5.4, -22.4, 1.7, '#ffffff') } flat(g, dk5(a, .4), q => { q.moveTo(-3, -13); q.lineTo(-.6, -18.8); q.lineTo(7.4, -18.8); q.lineTo(9.6, -13) }); flat(g, mx(a, .07), q => { q.moveTo(-2, -13); q.lineTo(0, -18); q.lineTo(6.8, -18); q.lineTo(8.6, -13) }); rib5(g, mx(a, -.12), -13.6, -9) } });
-    cel(g, mx(a, .1), q => { q.moveTo(-7.4, -31.4); q.quadraticCurveTo(-5, -35.4, 1, -34.4); q.quadraticCurveTo(7.6, -34.4, 7.8, -30.6); q.quadraticCurveTo(4.8, -26, 1.6, -25.8); q.quadraticCurveTo(-4, -27, -7.4, -31.4) }, 1, 1.4); flat(g, in5, q => { q.moveTo(-3.6, -32.6); q.quadraticCurveTo(1.2, -33.6, 5.2, -32.2); q.quadraticCurveTo(3.6, -28.4, 1.6, -28); q.quadraticCurveTo(-1.6, -29, -3.6, -32.6) }); for (const [x, y] of [[-.4, -22.4], [3.6, -21.4]]) { line(g, dk5(a, .5), 1.7, [x + .6, -27.4], [x, y]); line(g, '#fdf8ee', 1.1, [x + .6, -27.4], [x, y]); B(g, x - .8, y - .4, 1.6, 2, .5, dim ? '#ffd98a' : '#fff3dc') }
+    cloth5(g, a, JACK, { over: () => { ART5[id]?.(g, a, b, c); if (dim) { E(g, 3.4, -21.6, 3.8, 3.8, b); E(g, 5, -22.6, 3.4, 3.4, a); spark(g, 5.4, -22.4, 1.7, '#ffffff') } flat(g, dk5(a, .4), q => { q.moveTo(-3, -13); q.lineTo(-.6, -18.8); q.lineTo(7.4, -18.8); q.lineTo(9.6, -13) }); flat(g, mx(a, .07), q => { q.moveTo(-2, -13); q.lineTo(0, -18); q.lineTo(6.8, -18); q.lineTo(8.6, -13) }); rib5(g, mx(a, -.12), -13.6, -9) } });
+    cel(g, mx(a, .1), q => { q.moveTo(-7.4, -31.4); q.quadraticCurveTo(-5, -35.4, 1, -34.4); q.quadraticCurveTo(7.6, -34.4, 7.8, -30.6); q.quadraticCurveTo(4.8, -26, 1.6, -25.8); q.quadraticCurveTo(-4, -27, -7.4, -31.4) }, 1, 1.4); flat(g, in5, q => { q.moveTo(-3.6, -32.6); q.quadraticCurveTo(1.2, -33.6, 5.2, -32.2); q.quadraticCurveTo(3.6, -28.4, 1.6, -28); q.quadraticCurveTo(-1.6, -29, -3.6, -32.6) }); if (!c.plain) for (const [x, y] of [[-.4, -22.4], [3.6, -21.4]]) { line(g, dk5(a, .5), 1.7, [x + .6, -27.4], [x, y]); line(g, '#fdf8ee', 1.1, [x + .6, -27.4], [x, y]); B(g, x - .8, y - .4, 1.6, 2, .5, dim ? '#ffd98a' : '#fff3dc') }
   },
   coat(g, c) {
     const { id, a, b } = c, front = (x = 3.8) => { line(g, dk5(a, .5), 1.2, [x, -31], [x + .7, -4]); line(g, mx(a, .3), .5, [x - 1, -31], [x - .4, -5]) };
@@ -116,7 +118,7 @@ const only5 = (list, o, fn) => { const e = list[0], k = { ...e }; Object.assign(
 { const f = paintLeg; paintLeg = (g, L) => {
   const p = byId('pants', L.pants), s = byId('shoes', L.shoes), S1 = SHOE5[s.t], J = LEG5[p.t], skin = SKINS[L.skin]; g.save(); g.lineCap = 'round'; if (p.t === 'short') B(g, -2.1, 3, 4.4, 7, 1.5, blend(skin, blush(skin), .08));
   const P = q => { q.moveTo(-3.5, -2); q.lineTo(3.5, -2); q.lineTo(3, 9.4); q.lineTo(-2.9, 9.4) }, pants = () => J ? J(g, p.a, p.b, p, P) : only5(COS.shoes, { t: 'none5' }, id => f(g, { ...L, shoes: id })), shoe = () => S1 ? S1(g, s) : s.t === 'bunny' ? 0 : only5(COS.pants, p.t === 'short' ? { t: 'short', a: skin, b: skin, p: '' } : { t: 'none5', a: p.a, b: p.b, p: '' }, id => f(g, { ...L, pants: id }));
-  if (s.t === 'welly') { g.save(); g.beginPath(); g.rect(-9, -5, 20, 9); g.clip(); pants(); g.restore(); shoe() } else { shoe(); pants() } if (s.t === 'bunny') bunny5(g, s);
+  if (s.t === 'welly' || s.tall) { g.save(); g.beginPath(); g.rect(-9, -5, 20, 9); g.clip(); pants(); g.restore(); shoe() } else { shoe(); pants() } if (s.t === 'bunny') bunny5(g, s);
   if (s.t === 'furb') for (const x of [-2.4, 0, 2.4]) { E(g, x, 7.3, 2, 1.9, shd('#ffffff')); E(g, x - .2, 7, 1.8, 1.6, '#ffffff') } if (s.t === 'moonb') B(g, -3.6, 5.4, 7.2, 2.2, .9, '#ffffff'); g.restore() } }
 function bunny5(g, c) { const { a, b } = c; for (const [x, r] of [[2.6, -.24], [5.6, .2]]) { g.save(); g.translate(x, 8); g.rotate(r); E(g, 0, -3.2, 1.9, 3.8, dk5(a, .2)); E(g, -.2, -3.4, 1.6, 3.5, a); E(g, -.1, -3, .8, 2.4, b); g.restore() } cel(g, a, q => q.ellipse(2.2, 9.7, 6.4, 3.1, 0, 0, TAU), 1.1, 1, dk5(a, .2)); E(g, 5, 8.8, .8, 1, '#1a1330'); E(g, 5.2, 8.5, .3, .3, '#ffffff'); E(g, 8.2, 9.6, .9, .7, b); E(g, 6.4, 10.4, 1, .6, '#ff8fb0a0'); E(g, -3.8, 9.4, 1.7, 1.6, '#ffffff') }
 

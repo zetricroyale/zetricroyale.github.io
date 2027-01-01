@@ -12,7 +12,7 @@ function layGun(x, y, u) {
   for (const [a, b] of [[27, 9], [-27, 9], [22, -18], [-22, -18], [0, 28], [0, -28], [19, 12], [-19, 12], [0, -20], [18, -8], [-18, -8]]) if (!bump(x + a, y + b, 15.5) && clear({ x, y }, { x: x + a, y: y + b }, 'bul') && terrAt(x + a, y + b) !== 1) return drop(x + a, y + b, { k: 'ammo', a: GUNS[u.w].a, n: ammoBy(u.w) }); drop(x, y + 16, { k: 'ammo', a: GUNS[u.w].a, n: ammoBy(u.w) });
 }
 function layGoods(x, y, k, lean) {
-  const r = Math.random(), kind = lean && Math.random() < .45 ? LEAN[lean] : r < .38 ? 'ammo' : r < .6 ? 'tea' : r < .78 ? 'pad' : r < .89 ? 'patch' : r < .95 ? 'bang' : 'marble';
+  const r = Math.random(), kind = lean && Math.random() < .45 ? lean === 'bang' && Math.random() < .4 ? 'gas' : LEAN[lean] : r < .38 ? 'ammo' : r < .6 ? 'tea' : r < .78 ? 'pad' : r < .885 ? 'patch' : r < .935 ? 'bang' : r < .97 ? 'gas' : 'marble';
   if (kind === 'ammo') { const a = Math.random() < .6 ? GUNS[pickOf(k)].a : pickOf(['light', 'medium', 'shell', 'heavy']); return drop(x, y, { k: 'ammo', a, n: { light: 60, medium: 60, shell: 16, heavy: 20 }[a] }) }
   if (kind === 'tea') { drop(x, y, { k: 'tea', n: lean === 'tea' && Math.random() < .5 ? 40 : pickOf(JUICE) }); if (Math.random() < .45) for (const [a, b] of [[24, 8], [-24, 8], [0, 24], [0, -22]]) if (!bump(x + a, y + b, 15.5) && clear({ x, y }, { x: x + a, y: y + b }, 'bul') && terrAt(x + a, y + b) !== 1) { drop(x + a, y + b, { k: 'tea', n: 10 }); break } return } if (kind === 'pad') { const q = Math.random() + (lean === 'pad' ? .2 : 0); return drop(x, y, { k: 'pad', n: q < .55 ? 1 : q < .92 ? 2 : 3 }) } if (kind === 'patch') return drop(x, y, { k: 'patch', n: 1 }); drop(x, y, { k: kind, n: kind === 'marble' ? 3 : 2 });
 }

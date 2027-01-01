@@ -35,7 +35,7 @@ const CAST = [{}, { skin: 5, hair: 'curly', hairc: 0, shirt: 'white', pants: 'jo
 const rollQ = R => { const r = R(); return r < .4 ? 0 : r < .7 ? 1 : r < .88 ? 2 : r < .97 ? 3 : 4 };
 function randomLook(R = Math.random) {
   const p = a => a[R() * a.length | 0], l = { ...PLAIN, skin: R() < .96 ? R() * 16 | 0 : 16 + (R() * 16 | 0), hair: p(HAIRS), hairc: R() < .82 ? p(HAIRO.slice(0, 17)) : p(HAIRO.slice(17)) }; if (R() < .16) return { ...l, shirt: p(['grey', 'white']), pants: p(['jeans', 'jogg']) };
-  if (R() < .2) return { ...l, ...p(SETS).l }; for (const s in COS) { if (R() < { shirt: .95, pants: .8, shoes: .8, hat: .55, glasses: .34, back: .34, melee: .6 }[s]) { const q = rollQ(R), m = COS[s].filter(c => c.q === q && c.t); if (m.length) l[s] = p(m).id } } return l;
+  if (R() < .2) return { ...l, ...p(SETS).l }; for (const s in COS) { if (R() < { shirt: .95, pants: .8, shoes: .8, hat: .55, glasses: .34, back: .34, melee: .6 }[s]) { const q = rollQ(R), m = COS[s].filter(c => c.q === q && c.t && !c.ex); if (m.length) l[s] = p(m).id } } return l;
 }
 // free pass, one reward a level
 const PASS = [null, null, ['shirt', 'black'], 80, ['wrap', 'olive'], ['hat', 'capb'], 100, ['glasses', 'shade'], ['emote', 'hop'], ['shoes', 'redh'], ['wrap', 'camo'], 150, ['back', 'pack'], ['shoes', 'light'], ['shirt', 'hoodb'], 200, ['pants', 'voltp'], ['wrap', 'carbon'], ['hat', 'lamp'], 250, ['shirt', 'volt'], ['glasses', 'visor'], ['emote', 'float'], ['back', 'lamp'], 400, ['shirt', 'night'], ['wrap', 'lamp'], ['hat', 'volth'], 800];
