@@ -21,7 +21,7 @@ const gasS = v => sprite5('gaspf' + v, 110, 96, g => {
   g.translate(55, 48); const L = [[[0, 4, 30], [-24, 8, 20], [24, 8, 21], [-12, -14, 21], [13, -13, 20]], [[2, 2, 31], [-25, 2, 18], [25, 10, 19], [2, -17, 20], [-12, 16, 20]], [[0, 0, 30], [-22, -8, 19], [24, -6, 20], [-14, 14, 21], [16, 14, 20]]][v];
   for (const [e, c] of [[3.2, '#3a6a18'], [0, '#8ed038']]) for (const [x, y, r] of L) E(g, x, y, r + e, r + e, c); g.save(); g.beginPath(); for (const [x, y, r] of L) { g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU) } g.clip(); for (const [x, y, r] of L) E(g, x - 3, y - 5, r * .82, r * .78, '#b4e85c'); for (const [x, y, r] of L) E(g, x - r * .3, y - r * .42, r * .36, r * .26, '#e2fa9c'); g.restore()
 }, 2);
-function gasFloor(g, c, t) { const R = gasSize(c), a = gasFade(c); g.globalAlpha = .3 * a; E(g, c.x, c.y, R, R, '#4f8f1c'); g.globalAlpha = .5 * a; g.lineWidth = 3; g.strokeStyle = '#c8f56a'; g.setLineDash([12, 12]); g.lineDashOffset = -t * 14; g.beginPath(); g.arc(c.x, c.y, R - 2, 0, TAU); g.stroke(); g.setLineDash([]); g.globalAlpha = 1 }
+function gasFloor(g, c, t) { const R = gasSize(c), a = gasFade(c); g.globalAlpha = .3 * a; E(g, c.x, c.y, R, R, '#4f8f1c'); g.globalAlpha = .9 * a; g.lineWidth = 2.3; g.strokeStyle = c.o !== me && ally(c.o, me) ? '#ffffff' : '#ff4f45'; g.beginPath(); g.arc(c.x, c.y, R - 2, 0, TAU); g.stroke(); g.globalAlpha = 1 }
 // Every puff stands at its own place on the ground, so people walk between them
 const GASP = Array.from({ length: 15 }, (_, i) => i < 9 ? [i / 9 * TAU, .74, .5 + i % 3 * .05] : i < 14 ? [i / 5 * TAU + .5, .4, .5 + i % 2 * .06] : [0, 0, .56]);
 function gasBands(c, t, put9) {

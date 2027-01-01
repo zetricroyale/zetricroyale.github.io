@@ -2,8 +2,8 @@
 const GFXP = {
   low: { res: 65, line: 1, water: 0, parts: 0, air: 0, storm: 0, shadow: 0, loot: 0 }, medium: { res: 85, line: 1, water: 0, parts: 1, air: 0, storm: 1, shadow: 1, loot: 1 },
   high: { res: 100, line: 1, water: 1, parts: 2, air: 1, storm: 1, shadow: 1, loot: 1 }, ultra: { res: 135, line: 1, water: 1, parts: 3, air: 1, storm: 1, shadow: 1, loot: 1 }
-}, GFX0 = { preset: 'high', ...GFXP.high, fps: 0, bright: 100, color: 100, hud: 100, auto: 1, showfps: 0, xc: 0, xs: 100 };
-const PADKEYS = [['Left stick', 'move'], ['Right stick', 'aim'], ['RT', 'fire'], ['A', 'jump roll'], ['X', 'reload or pick up'], ['Y', 'juice'], ['B', 'armor'], ['LB RB', 'change slot'], ['LT', 'grenade'], ['View', 'inventory'], ['Cross up', 'map'], ['Cross down', 'emote'], ['Cross left', 'banana'], ['Right stick in', 'ping'], ['Menu', 'menu and leave']], XHAIR = ['#ffffff', '#8dff9a', '#5ff0ff', '#ffe14d', '#ff8ad0'];
+}, GFX0 = { preset: 'high', ...GFXP.high, fps: 0, bright: 100, color: 100, hud: 100, auto: 1, showfps: 0, xc: 0, xs: 100, pad: 0, padl: 1, padx: 0 };
+const XHAIR = ['#ffffff', '#8dff9a', '#5ff0ff', '#ffe14d', '#ff8ad0'];
 if (!save.gfx) save.gfx = { ...GFX0, ...(save.high === false ? { preset: 'low', ...GFXP.low } : {}) }; save.gfx = { ...GFX0, ...save.gfx };
 if (!save.gfx.toon) { save.gfx.toon = 1; save.gfx.line = 1 } // the cartoon look starts with edges on people, guns and loot only
 // when the game has turned things down by itself to stay quick
@@ -38,7 +38,7 @@ function settingsPage(b) {
     },
     keys() {
       const binds = el('div'), dr = () => binds.replaceChildren(...BINDG.flatMap(([t, L]) => [H(t), el('div', 'binds', ...Object.entries(L).map(([a, n]) => { const q = btn(codeName(keyOf(a)), '', () => listen(a, q, dr)); q.setAttribute('aria-label', `${n}: ${codeName(keyOf(a))}`); return row(lab(n), q) }))])); dr();
-      return [el('p', '', 'Press a button here, then the key or mouse button you want. If something else had that key, the two trade places.'), binds, row(lab('Start over', 'Put every key back to how it was'), btn('Reset keys', '', () => { save.keys = {}; store(); dr() })), H('Always the same'), el('div', 'keys', ...[['Mouse', 'aim and fire'], ['Wheel', 'next slot'], ['Arrows', 'also move'], ['Shift + drag', 'drop half']].map(([k, s]) => el('span', '', el('kbd', '', k), s))), H('Controller'), el('div', 'keys', ...PADKEYS.map(([k, s]) => el('span', '', el('kbd', '', k), s))), el('p', 'pd', 'In the inventory: the cross moves, X swaps your guns, A drops half, Y drops all, B closes.')]
+      return [el('p', '', 'Press a button here, then the key or mouse button you want. If something else had that key, the two trade places.'), binds, row(lab('Start over', 'Put every key back to how it was'), btn('Reset keys', '', () => { save.keys = {}; store(); dr() })), H('Always the same'), el('div', 'keys', ...[['Mouse', 'aim and fire'], ['Wheel', 'next slot'], ['Arrows', 'also move'], ['Shift + drag', 'drop half']].map(([k, s]) => el('span', '', el('kbd', '', k), s))), H('Controller'), pick('Buttons', 'Roll on the trigger and your thumb stays on the aim stick', [[0, 'Roll on ' + padBtn(6)], [1, 'Roll on ' + padBtn(0)]], () => G0.pad ? 1 : 0, v => { G0.pad = v; draw() }), tog('pk1', 'Walking also aims', 'You point where you walk until you use the aim stick', () => G0.padl, v => G0.padl = +v), tog('pk2', 'Always show the crosshair', 'Otherwise only while you aim', () => G0.padx, v => G0.padx = +v), el('div', 'keys', ...padKeys().map(([k, s]) => el('span', '', el('kbd', '', k), s))), el('p', 'pd', `In the inventory: the D-pad moves, ${padBtn(2)} swaps your guns, ${padBtn(0)} drops half, ${padBtn(3)} drops all, ${padBtn(1)} closes.`)]
     },
     snd: () => [range('v1', 'Sound effects', '', () => save.sfx, v => { save.sfx = v; if (master) master.gain.value = v / 100 }, 0, 100), range('v2', 'Music', '', () => save.mus, v => { save.mus = v; if (music) music.gain.value = v / 60 }, 0, 100)]
   }; draw();

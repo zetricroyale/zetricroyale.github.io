@@ -6,7 +6,6 @@ const BAG = ['light', 'medium', 'shell', 'heavy', 'nade', 'pad', ...THR, 'patch'
 let invOn = false, invAt = [0, 0], drag = null;
 const amountOf = id => id === 's2' ? 1 : id === 's0' || id === 's1' ? +!!me.guns[id[1]] : id === 's3' ? thrOf(me) ? me[thrOf(me)] : 0 : id === 'pad' ? me.padmax : ISAMMO(id) ? me.ammo[id] || 0 : Math.round(me[id] || 0);
 const canToss = id => id !== 's2' && amountOf(id) > 0;
-function useThrow(p) { const k = thrOf(p); if (!k || cantThrow(p) || p.cd > 0) return; p.cd = .55; k === 'marble' ? dropMarbles(p) : throwBang(p, k === 'gas'); if (!thrOf(p)) { const s = [0, 1].find(i => p.guns[i]); setSlot(p, s ?? 2) } }
 function swapGuns(p) { p.guns.reverse(); if (p.slot < 2) p.slot = 1 - p.slot; if (p === me) { snd('swap', .6) } }
 // drop all of it, or half
 function toss(id, half) {
@@ -70,10 +69,10 @@ function slotsNow() {
     const id = e.dataset.id, v = amountOf(id), on = id === 'tea' || id === 'patch' || (ISAMMO(id) ? v > 0 || mine.includes(id) : v > 0 && id !== t3); if (e.hidden === on) e.hidden = !on; if (!on) continue; e.classList.toggle('none', !v); let p = 0;
     if (id === 'pad') { if (e.dataset.k !== 'v' + v) { e.dataset.k = 'v' + v; iconItem(e.querySelector('canvas'), { k: 'pad', n: v }) } } else setT(e.querySelector('.n'), String(v));
     if (id === 'tea') { if (e.dataset.k !== 'c' + v) { e.dataset.k = 'c' + v; cupArt(e.querySelector('canvas'), v) } e.classList.toggle('busy', !!me.drink) } if (id === 'patch') { p = me.patching > 0 ? me.patching / FIX : 0; e.querySelector('.pg').style.height = p * 100 + '%' }
-    if (id === 'tea' || id === 'patch') setT(e.querySelector('.k'), padOn ? { tea: 'Y', patch: 'B' }[id] : codeName(keyOf(id)));
+    if (id === 'tea' || id === 'patch') setT(e.querySelector('.k'), keyName(id));
   }
   if (invOn && (me.out || me.fly || me.down || state !== 'play')) openInv(false); if (!invOn) return;
-  setT($('invH'), padOn ? 'Cross moves   X swap guns   A drop half   Y drop all   B close' : touch.on ? 'Drag out of the box to drop. Drag a gun onto the other to swap' : 'Drag out to drop, Shift for half. Drag a gun onto the other to swap');
+  setT($('invH'), padOn ? `D-pad moves   ${padBtn(2)} swap guns   ${padBtn(0)} drop half   ${padBtn(3)} drop all   ${padBtn(1)} close` : touch.on ? 'Drag out of the box to drop. Drag a gun onto the other to swap' : 'Drag out to drop, Shift for half. Drag a gun onto the other to swap');
   [...$('invR').children].forEach((r, i) => [...r.children].forEach((e, j) => {
     const id = e.dataset.id, v = amountOf(id), c = e.querySelector('canvas'); e.classList.toggle('none', !v); e.classList.toggle('sel', id === 's' + me.slot); e.classList.toggle('cur', padOn && i === invAt[0] && j === invAt[1]); let nm = '', sub = '', num = '', k = id;
     if (isGun(id)) { const u = me.guns[id[1]]; k = u ? u.w + '-' + u.r + me.wrapOn(u.w) : ''; if (u) { const w = GUNS[u.w]; nm = w.n; sub = TIERS[u.r].n; num = `${u.mag} / ${me.ammo[w.a]}`; e.style.setProperty('--c', TIERS[u.r].c) } else { nm = 'No gun'; e.style.setProperty('--c', '#8a86a0') } if (e.dataset.k !== k) { e.dataset.k = k; c.getContext('2d').setTransform(1, 0, 0, 1, 0, 0); c.getContext('2d').clearRect(0, 0, c.width, c.height); if (u) iconGun(c, u.w, u.r, 0, me.wrapOn(u.w)) } }

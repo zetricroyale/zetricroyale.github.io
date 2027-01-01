@@ -36,7 +36,7 @@ function pingWay(p) { const q = p.goP; if (!q) return null; if (time > q.t || q.
 
 // ---- what the cursor is on ----
 function pingSpot() {
-  const c = curOf(); if (!$('full').hidden) { const r = $('fullc').getBoundingClientRect(), x = (c.x - r.left) / r.width, y = (c.y - r.top) / r.height; if (x >= 0 && y >= 0 && x <= 1 && y <= 1) return { x: x * S, y: y * S, map: true, near: S / r.width * 16 } } const r = $('mini').getBoundingClientRect(); if (c.x > r.left && c.x < r.right && c.y > r.top && c.y < r.bottom) { const R = me.fly ? 1900 : me.cart ? 860 : 640, k = R * 2 / r.width; return { x: clamp(me.x + (c.x - r.left - r.width / 2) * k, 40, S - 40), y: clamp(me.y + (c.y - r.top - r.height / 2) * k, 40, S - 40), map: true, near: k * 12 } }
+  const c = farCur(); if (!$('full').hidden) { const r = $('fullc').getBoundingClientRect(), x = (c.x - r.left) / r.width, y = (c.y - r.top) / r.height; if (x >= 0 && y >= 0 && x <= 1 && y <= 1) return { x: x * S, y: y * S, map: true, near: S / r.width * 16 } } const r = $('mini').getBoundingClientRect(); if (c.x > r.left && c.x < r.right && c.y > r.top && c.y < r.bottom) { const R = me.fly ? 1900 : me.cart ? 860 : 640, k = R * 2 / r.width; return { x: clamp(me.x + (c.x - r.left - r.width / 2) * k, 40, S - 40), y: clamp(me.y + (c.y - r.top - r.height / 2) * k, 40, S - 40), map: true, near: k * 12 } }
   return { x: clamp(view.x + (c.x - cv.clientWidth / 2) / view.z, 20, S - 20), y: clamp(view.y + (c.y - cv.clientHeight / 2) / view.z, 20, S - 20), near: 34 / view.z }
 }
 function pingTap(q) {
@@ -45,7 +45,7 @@ function pingTap(q) {
   const foe = nearest(P, { x: q.x, y: q.y + 24 }, 46, p => !p.out && !p.fly && !ally(p, me) && sees(me, p, 2200)); if (foe) return pingSend(1, foe.x, foe.y); const d = drops.find(d => !d.open && at(d.x, d.y, 60)); if (d) return pingSend(4, d.x, d.y); const it = nearest(items, { x: q.x, y: q.y }, 36, i => clear(me, i)); if (it) return pingSend(3, it.x, it.y, it); const c = carts.find(c => !c.rider && at(c.x, c.y, 48)); if (c) return pingSend(5, c.x, c.y); pingSend(0, q.x, q.y)
 }
 // ---- pressing, holding, letting go ----
-function pingDown(src = 'key') { if (state !== 'play' || !me || me.out || PMQ.wat || PNG9.down) return; const c = curOf(); PNG9.down = { t: performance.now(), q: pingSpot(), x: c.x, y: c.y, src, w: false, i: -1 } }
+function pingDown(src = 'key') { if (state !== 'play' || !me || me.out || PMQ.wat || PNG9.down) return; const c = farCur(); PNG9.down = { t: performance.now(), q: pingSpot(), x: c.x, y: c.y, src, w: false, i: -1 } }
 function pingUp() {
   const d = PNG9.down; if (!d) return; PNG9.down = null; if (state !== 'play' || !me || me.out) return; if (d.w) { const k = PWHEEL[d.i]; if (k === undefined) return; return PINGS[k][4] ? pingSend(k, me.x, me.y) : pingSend(k, d.q.x, d.q.y) }
   const L = PNG9.last, near = Math.hypot(d.x - L.x, d.y - L.y) < 40; if (d.t - L.t < 340 && near) { PNG9.last = { t: -9 }; PNG9.when.pop(); return pingSend(2, d.q.x, d.q.y) } PNG9.last = { t: d.t, x: d.x, y: d.y }; pingTap(d.q)
@@ -55,7 +55,7 @@ addEventListener('keyup', e => { if (PNG9.down?.src === 'key' && actOf(e.code) =
 { const b = document.querySelector('[data-act=ping]'); for (const k of ['pointerup', 'pointercancel']) b?.addEventListener(k, () => pingUp()) }
 // every frame: the wheel opens after a moment, and old markers go
 function pingStep() {
-  const d = PNG9.down, c = d && curOf(); if (d) { if (state !== 'play' || me?.out) PNG9.down = null; else { if (d.src === 'pad' && padOn && !padWas[11]) return pingUp(); if (!d.w && performance.now() - d.t > 260) { d.w = true; snd('click', .4) } if (d.w) { let u = c.x - d.x, v = c.y - d.y, far = Math.hypot(u, v) > 26; if (padOn) { u = touch.ax; v = touch.ay; far = Math.hypot(u, v) > .4 } const i = far ? ((Math.round((Math.atan2(v, u) + Math.PI / 2) / (TAU / 8)) % 8) + 8) % 8 : -1; if (i !== d.i) { d.i = i; if (i >= 0) snd('click', .25) } } } }
+  const d = PNG9.down, c = d && farCur(); if (d) { if (state !== 'play' || me?.out) PNG9.down = null; else { if (d.src === 'pad' && padOn && !padWas[padOf('ping')]) return pingUp(); if (!d.w && performance.now() - d.t > 260) { d.w = true; snd('click', .4) } if (d.w) { let u = c.x - d.x, v = c.y - d.y, far = Math.hypot(u, v) > 26; if (padOn) { u = touch.ax; v = touch.ay; far = Math.hypot(u, v) > .4 } const i = far ? ((Math.round((Math.atan2(v, u) + Math.PI / 2) / (TAU / 8)) % 8) + 8) % 8 : -1; if (i !== d.i) { d.i = i; if (i >= 0) snd('click', .25) } } } }
   if (PNG9.list.length) PNG9.list = PNG9.list.filter(m => time < m.end && !m.o.out && time >= m.t0 - .1 && !(m.it && !m.it.lost && !items.includes(m.it)) && !(m.k === 4 && !drops.some(q => !q.open && Math.hypot(q.x - m.x, q.y - m.y) < 70)))
 }
 
