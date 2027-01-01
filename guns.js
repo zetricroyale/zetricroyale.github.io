@@ -24,7 +24,7 @@ const gunSprite = (w, t, id) => sprite5('gun' + w + '_' + t + (id || 'none'), 94
 function drawGun(g, w, tier = 0, t = 0, k = 0, wrap) {
   if (w < -1) return g.drawImage(itemSprite({ k: wrap || 'bang', n: 1 }), -11, -20, 30, 30); // a grenade or marbles in the hand
   g.drawImage(gunSprite(w, tier, wrap), -GX, -GY, 94, 48);
-  if (w === 2) { const x = 21 - Math.min(9, k * 1.4); g.drawImage(sprite5('gunpump' + (wrap || ''), 18, 12, g => { g.translate(1.6, 2); const W = wrapOf(wrap), K = gunKit(g, GTIER[0], W.fn ? W : null, 5); K.R('o', 0, 0, 14, 7.4, 2.4, true); for (let i = 0; i < 5; i++) { line(g, '#00000070', 1, [2.2 + i * 2.3, 1.4], [2.2 + i * 2.3, 6]); line(g, '#ffffff40', .6, [3 + i * 2.3, 1.4], [3 + i * 2.3, 6]) } }), x - 1.6, -5, 18, 12) }
+  if (w === 2) { const x = 20 - Math.min(9, k * 1.4); g.drawImage(sprite5('gunpump' + (wrap || ''), 20, 12, g => { g.translate(1.6, 2); const W = wrapOf(wrap), K = gunKit(g, GTIER[0], W.fn ? W : null, 5); K.R('o', 0, 0, 16, 8, 2.6, true); for (let i = 0; i < 4; i++) K.dark(2.8 + i * 3, 1.8, 1.3, 4.4, .6) }), x - 1.6, -5.4, 20, 12) }
   if (w === 6 && k > 0) { const y = -8 + (k * 2.6 % 14); shape(g, '#ffffff50', 0, q => q.rect(5, y, 12, 1.6)) }
   const W = w < 0 ? meleeOf(wrap) : wrapOf(wrap); if (W.glow) { const q = (t * .7) % 1, a = g.globalAlpha; g.globalAlpha = a * Math.sin(q * Math.PI); spark(g, -14 + q * (GUNS[w]?.len + 10 || 40), -4 + Math.sin(q * 8) * 3, 3.4, W.glow); g.globalAlpha = a }
   if (tier === 3) { const q = (t * .8 + .4) % 1; spark(g, -8 + q * 34, -5 + Math.sin(q * 9) * 4, Math.sin(q * Math.PI) * 3.8, '#fffbe0') }
