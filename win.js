@@ -61,11 +61,11 @@ function words(g, s, x, y, px, c) { g.font = `400 ${px}px 'Lilita One',sans-seri
 
 // ---- the controller's pointer in every menu: left stick moves it, A clicks, B goes back, the right stick scrolls ----
 const padC = $('pcur'); let padP = { x: innerWidth / 2, y: innerHeight / 2 }, padOver = null;
-const inMenus = () => state === 'menu' || !$('end').hidden || state === 'pre' && !!($('frp') && !$('frp').hidden || $('frn'));
+const inMenus = () => state === 'menu' || stopOn() || !$('end').hidden || state === 'pre' && !!($('frp') && !$('frp').hidden || $('frn'));
 function padMenu(dt) {
   const on = padOn && inMenus(); padC.hidden = !on; document.body.classList.toggle('padp', on); if (!on) { padOver?.classList.remove('pov'); padOver = null; return }
-  const l = Math.hypot(touch.mx, touch.my), v = 260 + l * l * 900; padP.x = clamp(padP.x + touch.mx * v * dt, 4, innerWidth - 4); padP.y = clamp(padP.y + touch.my * v * dt, 4, innerHeight - 4); padC.style.transform = `translate(${padP.x - 32}px,${padP.y - 32}px)`;
-  const at = document.elementFromPoint(padP.x, padP.y), b = at?.closest('button,input,select,a,[data-p],label'); if (b !== padOver) { padOver?.classList.remove('pov'); padOver = b; b?.classList.add('pov') } if (touch.ay) { let e = at; while (e && !(e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY))) e = e.parentElement; if (e) e.scrollTop += touch.ay * 1100 * dt }
+  const [mx, my, my2] = touch.mm || [touch.mx, touch.my, touch.ay], l = Math.hypot(mx, my), v = 260 + l * l * 900; padP.x = clamp(padP.x + mx * v * dt, 4, innerWidth - 4); padP.y = clamp(padP.y + my * v * dt, 4, innerHeight - 4); padC.style.transform = `translate(${padP.x - 32}px,${padP.y - 32}px)`;
+  const at = document.elementFromPoint(padP.x, padP.y), b = at?.closest('button,input,select,a,[data-p],label'); if (b !== padOver) { padOver?.classList.remove('pov'); padOver = b; b?.classList.add('pov') } if (my2) { let e = at; while (e && !(e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY))) e = e.parentElement; if (e) e.scrollTop += my2 * 1100 * dt }
 }
 function padPress(i) {
   if (party && !party.done) return void (i === 0 && skipShow()); if (!inMenus()) return; audio();

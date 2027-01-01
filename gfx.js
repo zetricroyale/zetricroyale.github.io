@@ -3,7 +3,7 @@ const GFXP = {
   low: { res: 65, line: 1, water: 0, parts: 0, air: 0, storm: 0, shadow: 0, loot: 0 }, medium: { res: 85, line: 1, water: 0, parts: 1, air: 0, storm: 1, shadow: 1, loot: 1 },
   high: { res: 100, line: 1, water: 1, parts: 2, air: 1, storm: 1, shadow: 1, loot: 1 }, ultra: { res: 135, line: 1, water: 1, parts: 3, air: 1, storm: 1, shadow: 1, loot: 1 }
 }, GFX0 = { preset: 'high', ...GFXP.high, fps: 0, bright: 100, color: 100, hud: 100, auto: 1, showfps: 0, xc: 0, xs: 100 };
-const PADKEYS = [['Left stick', 'move'], ['Right stick', 'aim'], ['RT', 'fire'], ['A', 'jump roll'], ['X', 'reload or pick up'], ['Y', 'juice'], ['B', 'armor'], ['LB RB', 'change slot'], ['LT', 'grenade'], ['View', 'inventory'], ['Cross up', 'map'], ['Cross down', 'emote'], ['Cross left', 'banana']], XHAIR = ['#ffffff', '#8dff9a', '#5ff0ff', '#ffe14d', '#ff8ad0'];
+const PADKEYS = [['Left stick', 'move'], ['Right stick', 'aim'], ['RT', 'fire'], ['A', 'jump roll'], ['X', 'reload or pick up'], ['Y', 'juice'], ['B', 'armor'], ['LB RB', 'change slot'], ['LT', 'grenade'], ['View', 'inventory'], ['Cross up', 'map'], ['Cross down', 'emote'], ['Cross left', 'banana'], ['Menu', 'menu and leave']], XHAIR = ['#ffffff', '#8dff9a', '#5ff0ff', '#ffe14d', '#ff8ad0'];
 if (!save.gfx) save.gfx = { ...GFX0, ...(save.high === false ? { preset: 'low', ...GFXP.low } : {}) }; save.gfx = { ...GFX0, ...save.gfx };
 if (!save.gfx.toon) { save.gfx.toon = 1; save.gfx.line = 1 } // the cartoon look starts with edges on people, guns and loot only
 // when the game has turned things down by itself to stay quick
