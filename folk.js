@@ -140,7 +140,7 @@ const PS = .88, GUNY = 16 * PS, inSize = (g, x, y, f) => { g.save(); g.translate
 // changing weapons: the old one goes down to the hip, the new one swings up and settles (0 to 1, back to 0 when it is ready)
 const swapDip = k => k === undefined || k >= 1 ? 0 : k < .38 ? smooth(k / .38) : (1 - smooth(clamp((k - .38) / .5, 0, 1))) - Math.sin(clamp((k - .7) / .3, 0, 1) * Math.PI) * .1;
 // legs move with the ground actually covered: steady steps, easing in and out
-function stride(p, v, dt, back) { const to = v > 12 ? clamp(v / 165, .5, 1) : 0; p.gait = lerp(p.gait || 0, to, 1 - Math.exp(-(to ? 13 : 10) * dt)); if (p.gait < .01) p.gait = 0; p.ph = (p.ph || 0) + (Math.min(v, 260) * .0555 + (to ? 2.6 : p.gait * 5)) * dt * (back ? -1 : 1); const c = Math.cos(p.a), f = p.fc && Math.abs(c) < .14 ? p.fc : c < 0 ? -1 : 1; if (f !== p.fc) { p.fc = f; p.turn = 0 } p.turn = Math.min(1, (p.turn ?? 1) + dt / .12) }
+function stride(p, v, dt, back) { const to = v > 12 ? clamp(v / 165, .5, 1) : 0; p.gait = lerp(p.gait || 0, to, 1 - Math.exp(-(to ? 13 : 10) * dt)); if (p.gait < .01) p.gait = 0; p.ph = (p.ph || 0) + (Math.min(v, 260) * .0555 + (to ? 2.6 : p.gait * 5)) * dt * (back ? -1 : 1); const c = Math.cos(p.a), f = p.fc && Math.abs(c) < .14 ? p.fc : c < 0 ? -1 : 1; if (f !== p.fc) { p.fc = f; p.turn = 0 } p.turn = Math.min(1, (p.turn ?? 1) + dt / .12); { const r = p.rf || 1; if (r !== p.rfd) { if (p.roll > 0 && p.rfd) p.rtw = 1; p.rfd = r } p.rtw = Math.max(0, (p.rtw || 0) - dt / .11) } }
 const smooth = k => k * k * (3 - 2 * k);
 // thigh and shin turn separately so the knee bends. kn is the bend, th the swing of the whole leg.
 function drawLeg(g, ls, res, L, hx, hy, th, sn) {
@@ -252,8 +252,9 @@ function drawFolk(g, L, x, y, a, t, o = {}) {
   };
   if (rolling) {
     // One piece: body, arms and whatever is in the hands go round together, head first the way you travel, to the back as well as to the front.
+    // Change direction on the way and the tumble swings over to the new side in a tenth of a second (rtw).
     // At the start the gun lets go of the aim and points straight ahead of the body, when the feet are down it swings back to where you aim. A melee weapon is held low in front on the way round.
-    const A = q => along(ROLL[q], fk), turn = A('a') * Math.PI / 180 * tum, gl = A('glide'), sq = A('sq'), up = A('h') - sq * 26, off = smooth(clamp(fk / .13, 0, 1)), low = off * (1 - smooth(clamp((fk - .61) / .22, 0, 1))), far = o.gun === null || o.gun === 0 || o.gun === 7 || mel || o.gun < -1;
+    const A = q => along(ROLL[q], fk), turn0 = A('a') * Math.PI / 180 * tum, turn = turn0 + Math.atan2(Math.sin(-2 * turn0), Math.cos(2 * turn0)) * smooth(o.rtw || 0), gl = A('glide'), sq = A('sq'), up = A('h') - sq * 26, off = smooth(clamp(fk / .13, 0, 1)), low = off * (1 - smooth(clamp((fk - .61) / .22, 0, 1))), far = o.gun === null || o.gun === 0 || o.gun === 7 || mel || o.gun < -1;
     const aL = Math.atan2(Math.sin(a), Math.cos(a) * fl), aim = fk < .8 ? (aL - turn) * (1 - off) : aL * smooth(clamp((fk - .84) / .12, 0, 1));
     g.save(); g.scale(fl, 1); g.translate(0, -up); g.rotate(turn); g.scale(1 + sq * .8, 1 - sq); g.translate(0, 27);
     const hip = -12.4, lean9 = () => { if (lean0) { g.translate(0, -12); g.rotate(lean0); g.translate(0, 12) } };

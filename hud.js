@@ -14,7 +14,6 @@ const hi = (c, f, a) => { const q = c.getContext('2d'), k = c.width / 26; q.setT
 const headPic = (c, look, t = 0, full) => { const q = c.getContext('2d'), k = c.width / 50; q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, c.width, c.height); q.save(); if (!full) { q.beginPath(); q.arc(c.width / 2, c.height / 2, c.width / 2, 0, TAU); q.clip() } q.translate(c.width / 2 - k, c.height / 2 + k * 46); q.scale(k, k); drawFolk(q, look, 0, 0, 0, t, { gun: null, noShadow: true, res: 6 }); q.restore() };
 (function build() {
   buildSlots();
-  $('ammo').append(...['light', 'medium', 'shell', 'heavy', 'nade'].map(a => { const e = el('span', '', pic(60, 60, c => iconItem(c, { k: 'ammo', a, n: 30 })), el('b', '', '0')); e.dataset.a = a; return e }));
   hi($('i-k'), HI.skull); hi($('i-f'), HI.folk); hi($('i-s'), HI.storm); $('fsb').hidden = !document.fullscreenEnabled; $('fsb').onclick = () => { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { $('fsb').hidden = true }) };
 })();
 
@@ -65,7 +64,7 @@ function hud(dt) {
   const hp = Math.max(0, me.hp), low = hp < 35 && !me.out, sh = me.pads > 0 ? (me.pads - 1) * 25 + Math.ceil(me.padhp) : 0; $('life').classList.toggle('low', low); $('hp').style.width = $('hpg').style.width = hp + '%'; txt('hpn', String(Math.ceil(hp))); $('sh').style.width = $('shg').style.width = sh / .75 + '%'; txt('shn', String(sh)); $('shx').style.width = 100 - me.padmax * 25 / .75 + '%'; if (shK >= 0 && sh < shK) { const e = $('shb'); e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit') } shK = sh;
   // slots
   const cur = gunOf(me); slotsNow();
-  for (const e of $('ammo').children) { const a = e.dataset.a, v = String(me.ammo[a] || 0), b = e.lastChild; if (b.textContent !== v) b.textContent = v; e.classList.toggle('on', !!cur && GUNS[cur.w].a === a); e.classList.toggle('dim', !!cur && GUNS[cur.w].a !== a); if (a === 'nade') e.hidden = !+v && !me.guns.some(u => u && GUNS[u.w].a === a) }
+  { const a = cur && GUNS[cur.w].a; if ($('mag').hidden !== !cur) $('mag').hidden = !cur; if (cur) { if ($('mag').dataset.a !== a) { $('mag').dataset.a = a; iconItem($('magP'), { k: 'ammo', a, n: 30 }) } txt('magN', String(cur.mag)); txt('magR', String(me.ammo[a] || 0)); $('magN').classList.toggle('few', cur.mag <= GUNS[cur.w].mag * .25) } }
   const wk = me.slot + (cur ? cur.w + '.' + cur.r : me.slot === 3 ? thrOf(me) : ''); if (wnK !== wk) { wnK = wk; const e = $('wname'); e.textContent = cur ? `${TIERS[cur.r].n} ${GUNS[cur.w].n}` : me.slot === 3 ? THRN[thrOf(me) || 'bang'] : meleeOf(me.look.melee).n; e.style.color = cur ? bright(TIERS[cur.r].c) : '#fff'; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go') }
   // feed
   const rows = feed.map(feedRow), F = $('feed'); if (rows.length !== F.children.length || rows.some((r, i) => F.children[i] !== r)) { for (const c of [...F.children]) if (!rows.includes(c)) c.remove(); rows.forEach((r, i) => { if (F.children[i] !== r) F.insertBefore(r, F.children[i] || null) }) } feed.forEach(f => f.el.classList.toggle('off', f.t < .4));
