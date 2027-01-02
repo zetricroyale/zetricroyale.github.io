@@ -30,7 +30,7 @@ function ask(d, it, c, dn) {
   const e = $('ask'), on = d || it || c || dn; if (e.hidden !== !on) e.hidden = !on; if (!on) { askK = ''; return }
   const u = it && it.k === 'gun' ? GUNS[it.w] : null, held = u && me.guns.every(Boolean) && me.slot < 2 ? me.guns[me.slot] : null, kn = touch.on && !padOn ? 'Use' : keyName('use'), k = [dn ? 'm' + dn.name : d ? 'd' : it ? itemKey(it) + it.r + it.w : 'c', held && held.w + '.' + held.r, kn].join('/'); if (k === askK) return; askK = k;
   txt('askK', kn); const cv0 = $('askP'), q = cv0.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, cv0.width, cv0.height); e.style.setProperty('--c', it && !dn ? bright(TIERS[RAR(it)].c) : '#ffffff'); cv0.hidden = dn || !it && !d; $('askS').replaceChildren();
-  if (dn) return txt('askN', `Pick up ${dn.name}`); if (d) { hi(cv0, HI.drop); return txt('askN', 'Open airdrop') } if (c && !it) return txt('askN', 'Ride the cart');
+  if (dn) return txt('askN', `Pick up ${dn.name}`); if (d) { hi(cv0, HI.drop); return txt('askN', 'Open airdrop') } if (c && !it) return txt('askN', 'Drive a car');
   if (!u) { iconItem(cv0, it); return txt('askN', `Level ${it.n} vest`) } iconGun(cv0, it.w, it.r); txt('askN', u.n); const dm = (w, r) => Math.round(GUNS[w].d * GUNS[w].pel * TIERS[r].m), a = dm(it.w, it.r), b = held ? dm(held.w, held.r) : a; if (held) $('askS').replaceChildren(el('span', a > b ? 'up' : a < b ? 'dn' : '', `swap ${GUNS[held.w].n}`));
 }
 let busyK = '';
@@ -71,5 +71,4 @@ function hud(dt) {
 }
 
 // ---------- waiting island ----------
-const TIPS = ['Follow the red smoke to find an airdrop', 'The bank vault always has a legendary gun', 'Hiding in a bush works until you shoot', 'The hospital has the most juice', 'Campfires heal you slowly for free', 'Roll again the moment you land for a perfect roll: 10% faster, with sparkles', 'Press the pick up key in the middle of a roll to grab a gun as you pass it', 'A grenade lands right where your crosshair is, unless a wall is in the way', 'Press M to see the whole island', 'Cars blow up when you shoot them enough', 'Hit bushes with your melee weapon, some hide juice', 'Press Tab to sort your things or drop them', 'Gold vests are level 3, the best there is', 'You can land straight on a roof and drop inside', 'Drinking juice is loud, enemies can hear it'];
-let isleMini = null, preHud = 0;
+let preHud = 0;

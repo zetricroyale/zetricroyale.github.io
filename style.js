@@ -21,5 +21,5 @@ function inked(c, k, ink, kind) {
   ink *= edge(kind); if (!ink) return c; const g = c.getContext('2d'), W = c.width, H = c.height, m = solidMask(c, Math.min(1, 1.7 / k)), r = ink * k, n = r > 7 ? 20 : 14; g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-over'; for (let i = 0; i < n; i++) { const a = i / n * TAU; g.drawImage(m, Math.cos(a) * r, Math.sin(a) * r, W, H) } g.restore(); return c;
 }
 // which edge a sprite gets, by its name
-const PLAINT = /^(beam|glow|rays|tr#|flash|stk|isle|Tcloud|smoke|Tpaper|wall)/;
+const PLAINT = /^(plt|lean|lvtag|beam|glow|rays|tr#|flash|stk|isle|Tcloud|smoke|Tpaper|wall)/;
 function finishOf(key) { if (PLAINT.test(key)) return null; if (key.startsWith('it_') || key.startsWith('gun')) return null; return [key.startsWith('roof') ? 2.4 : 1.9, 'town'] }

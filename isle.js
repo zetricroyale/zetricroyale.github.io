@@ -29,7 +29,6 @@ function isleHear(peers) {
 const isleSay = () => { const m = pre.all[0]; return en(m.x + 800, 1600, 2) + en(m.y + 600, 1200, 2) + ea(m.a, 1) + c1(m.boost ? 1 : 0) + c1((pre.rc || 0) % 90) + ea(Math.atan2(m.ry || 0, m.rx || 0), 1) + c1((pre.sc || 0) % 90) };
 function isleHeed(p, o, name) {
   const q = pre, now = performance.now(); p.name = name; p.pal = !!window.FR?.is?.(p.uid); p.ready = !!o.r; p.away = !!o.aw; if (o.lk !== p.lk) { p.lk = o.lk; p.look = unslim(o.lk) } const em = EMOTES.some(e => e.id === o.em) ? o.em : null; if (em !== p.emote) { p.emote = em; p.et = q.time }
-  if (Array.isArray(o.bl) && o.bl.length === 5 && o.bl.every(Number.isFinite) && o.bl[0] > (q.bk || 0) && o.bl[0] < 1e6) { q.bk = o.bl[0]; Object.assign(q.ball, { x: clamp(o.bl[1], -ISL.a, ISL.a), y: clamp(o.bl[2], -ISL.b, ISL.b), vx: clamp(o.bl[3], -700, 700), vy: clamp(o.bl[4], -700, 700) }) }
   const s = o.q; if (typeof s !== 'string' || s.length !== 9 || s === p.s) return; p.s = s; const x = de(s.slice(0, 2), 1600) - 800, y = de(s.slice(2, 4), 1200) - 600, a = de(s[4], TAU), rc = d1(s[6]), ra = de(s[7], TAU), sc = d1(s[8]); if (!p.q.length) { p.x = x; p.y = y; p.a = a } p.q.push({ t: now, x, y, a }); if (p.q.length > 10) p.q.shift();
   if (p.rc !== undefined && rc !== p.rc) { flipOff(p, Math.cos(ra), Math.sin(ra), s[5] === c1(1)); snd('roll', .3) } p.rc = rc; if (p.sc !== undefined && sc !== p.sc) { p.a = a; swingOn(p, .25) } p.sc = sc
 }
@@ -44,7 +43,7 @@ function isleStep(dt) {
   if (!ISLE.go) for (const p of r.peers()) { const g = !p.sameTab && p.presence?.go; if (!isleGood(g, p.peer)) continue; if (g.order.includes(r.peers().find(p => p.sameTab)?.peer)) { ISLE.go = g; r.presence({ m: g.n }).catch(() => { }) } else { q.t = Math.max(q.t, 14); ISLE.no++; return isleJoin('isle-' + Math.random().toString(36).slice(2, 12).padEnd(8, '0'), false) } }
   if (ISLE.go) { if (mapReady()) isleBegin(); else q.t = 0; return }
   if ((ISLE.tk -= dt) <= 0) {
-    ISLE.tk = .1; const o = {}, s = isleSay(); if (s !== ISLE.sent) o.q = ISLE.sent = s; if (m.emote !== ISLE.em) o.em = ISLE.em = m.emote || null; if (q.kicked) { const b = q.ball; q.kicked = false; o.bl = [q.bk, b.x, b.y, b.vx, b.vy].map(Math.round) } const mr = mapReady() ? 1 : null; if (mr !== ISLE.mr) o.mr = ISLE.mr = mr; const hd = ISLE.hold > now ? 1 : null; if (hd !== ISLE.hd) o.hd = ISLE.hd = hd;
+    ISLE.tk = .1; const o = {}, s = isleSay(); if (s !== ISLE.sent) o.q = ISLE.sent = s; if (m.emote !== ISLE.em) o.em = ISLE.em = m.emote || null; const mr = mapReady() ? 1 : null; if (mr !== ISLE.mr) o.mr = ISLE.mr = mr; const hd = ISLE.hold > now ? 1 : null; if (hd !== ISLE.hd) o.hd = ISLE.hd = hd;
     if (mine && (ISLE.t9 = (ISLE.t9 || 0) + 1) >= 15) { ISLE.t9 = 0; o.t = Math.round(Math.max(0, q.t) * 10) } if (Object.keys(o).length) r.presence(o).catch(() => { })
   }
   if (mine) {
@@ -66,11 +65,11 @@ function isleGo(dt) {
   const r = ISLE.room, L = ISLE.a ? isleFolk().filter(p => p.sameTab || !p.presence?.aw) : []; if (!L.some(p => p.sameTab) || !NET.on) { isleOut(); return newMatch() } ISLE.late += dt; const lead = isleLead(L); if (!lead?.sameTab) { if (ISLE.late > 9) { isleOut(); newMatch() } return }
   if (L.some(p => !p.sameTab && !p.presence?.mr) && ISLE.late < 6) return; const O = [L.find(p => p.sameTab), ...L.filter(p => !p.sameTab)], go = { n: Date.now() % 1e9, seed: crypto.getRandomValues(new Int32Array(1))[0], order: O.map(p => p.peer), ...isleTeams(O, MODES[save.mode].k), mode: save.mode, rule: 'normal', pub: 1 }; ISLE.go = go; r.presence({ go, t: null }).catch(() => { }); setTimeout(() => { if (PMQ.room === r) r.presence({ go: null }).catch(() => { }) }, 15000); isleBegin()
 }
-function isleBegin() { const r = ISLE.room, g = ISLE.go, go = { n: g.n, seed: g.seed | 0, order: g.order, teams: g.teams, nf: Array.isArray(g.nf) ? g.nf : [], mode: g.mode, rule: 'normal', pub: 1 }; ISLE.no++; Object.assign(ISLE, { room: null, a: 0, go: null, ready: false, hold: 0, holdFor: null }); PMQ.room = r; PMQ.code = ''; PMQ.rid = ISLE.id; r.presence({ q: null, em: null, bl: null, r: null, hd: null, mr: null }).catch(() => { }); pmBegin(go); if (!PMQ.on) { PM.quit(); newMatch() } NET.tell?.() }
+function isleBegin() { const r = ISLE.room, g = ISLE.go, go = { n: g.n, seed: g.seed | 0, order: g.order, teams: g.teams, nf: Array.isArray(g.nf) ? g.nf : [], mode: g.mode, rule: 'normal', pub: 1 }; ISLE.no++; Object.assign(ISLE, { room: null, a: 0, go: null, ready: false, hold: 0, holdFor: null }); PMQ.room = r; PMQ.code = ''; PMQ.rid = ISLE.id; r.presence({ q: null, em: null, r: null, hd: null, mr: null }).catch(() => { }); pmBegin(go); if (!PMQ.on) { PM.quit(); newMatch() } NET.tell?.() }
 
 // ---- words on the island ----
 function isleWords() {
-  const L = ISLE.a ? isleFolk() : [], n = L.length, up = L.filter(p => !p.presence?.aw), md = modeWord(), wait = ISLE.hold > performance.now() ? ', waiting for your friend' : ''; if (!ISLE.room || !n) return [`${md}${pre.score ? `, ${pre.score} target${pre.score > 1 ? 's' : ''} hit` : ''}`, 'Start now', 'The match starts by itself'];
+  const L = ISLE.a ? isleFolk() : [], n = L.length, up = L.filter(p => !p.presence?.aw), md = modeWord(), wait = ISLE.hold > performance.now() ? ', waiting for your friend' : ''; if (!ISLE.room || !n) return [md, 'Start now', 'The match starts by itself'];
   if (n < 2) return [`${md}${wait || ', waiting for other players'}`, 'Start now', 'Everyone who joins you here plays in your match']; const r = up.filter(p => p.sameTab ? ISLE.ready : p.presence?.r).length; return [`${md}, ${n} players here${wait}`, `${ISLE.ready ? 'Ready' : 'Press when ready'}, ${r} of ${up.length}`, 'You all play in the same match']
 }
 function isleList() {

@@ -83,31 +83,26 @@ function drawSky(g, t, air, X0, Y0, X1, Y1, on) {
 // how big it is; what stands on it is in camp.js
 const ISL = { a: 770, b: 560 }, preIn = (x, y, m = 0) => (x / (ISL.a - m)) ** 2 + (y / (ISL.b - m)) ** 2 < 1;
 const PROPS0 = [];
-const TARGETS = [];
 let isle = null;
 function startPre() {
   state = 'pre'; roster = makeRoster(); $('menu').hidden = $('end').hidden = $('hud').hidden = $('leave').hidden = true; $('pre').hidden = false; for (const k in keys) keys[k] = false; mouse.down = false; const mk = (x, y, look, name) => ({ x, y, look, name, a: 0, r: 13, roll: 0, rcd: 0, emote: null, think: rnd(0, 2) });
-  const at = rnd(.35, 2.8), sx = -60 + Math.cos(at) * 190, sy = 80 + Math.sin(at) * 112; pre = { t: 25, time: 0, all: [mk(sx, sy, save.look, save.name || 'You')], hit: TARGETS.map(() => 0), score: 0, cd: 0, ball: { x: PITCH[0] + PITCH[2] / 2, y: PITCH[1] + PITCH[3] / 2, vx: 0, vy: 0, a: 0 }, cam: { x: -60, y: 100 } }; isleIn();
+  const at = rnd(.35, 2.8), sx = Math.cos(at) * 120, sy = 150 + Math.sin(at) * 66; pre = { t: 25, time: 0, all: [mk(sx, sy, save.look, save.name || 'You')], cd: 0, cam: { x: 0, y: 60 } }; isleIn();
 }
 function preFlip(neat) { const m = pre.all[0]; if (neat === undefined) { const n = rollTap(m, pre.time); if (!n) return; neat = n > 1 } flipOff(m, m.indx || 0, m.indy || 0, neat); pre.rc = (pre.rc || 0) + 1; m.rcd = FLIP + REST; m.calm = false; m.rq = -9; m.emote = null; snd('roll', .5); if (m.boost) { snd('perfect', .6) } }
 function preKey(e) { if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); keys[e.code] = true; if (e.repeat) return; const m = pre.all[0]; if (e.code === keyOf('roll')) preFlip(); if (e.code === 'KeyT' || e.code === 'KeyB') { m.emote = m.emote ? null : save.emote; m.et = pre.time } if (e.code === 'KeyG') isleReady(); if (e.code === 'Escape') showMenu() }
 // Nobody has a gun before the match, only the melee weapon they picked. It is the same three swings as in a match, and it hurts nobody:
-// it turns the targets round and sends the ball flying.
+// whoever gets hit is only pushed away (camp.js).
 function swingOn(p, vol9) { const n = p.sw && pre.time - p.swT < 1 ? (p.sw.n + 1) % 3 : 0, up = Math.sin(p.a); p.sw = { n, d: Math.abs(up) > .766 ? Math.sign(up) : 0 }; p.swT = pre.time; p.swD = n === 2 ? .42 : .32; p.swing = 1; p.hitS = 0; swingSnd({ look: p.look }, n, vol9); return n === 2 }
 function isleSwing(p) {
-  const q = pre, big = swingOn(p, .5), R = big ? 88 : 68, in9 = (x, y, r) => { const d = Math.hypot(x - p.x, y - p.y); return d < R + r && (big || d < 20 || Math.cos(Math.atan2(y - p.y, x - p.x) - p.a) > .2) }, pop = (x, y) => { for (let i = 0; i < 7; i++) (q.spk ||= []).push({ x: x + rnd(-14, 14), y: y + rnd(-14, 14), t: rnd(.4, .8), r: rnd(4, 8), c: i % 2 ? '#ffffff' : '#ffc61f' }) };
+  const q = pre, big = swingOn(p, .5);
   q.cd = big ? .5 : .4; p.vx = (p.vx || 0) + Math.cos(p.a) * (big ? 150 : 95); p.vy = (p.vy || 0) + Math.sin(p.a) * (big ? 150 : 95);
-  TARGETS.forEach(([x, y], i) => { if (q.hit[i] <= 0 && (in9(x, y, 20) || in9(x, y - 30, 14))) { q.hit[i] = 1.4; q.score++; pop(x, y - 38); hitSnd(p, .6); p.hitS = .055 } });
-  const b = q.ball; if (in9(b.x, b.y, 12)) { const a = big ? Math.atan2(b.y - p.y, b.x - p.x) : p.a; b.vx = Math.cos(a) * 640; b.vy = Math.sin(a) * 640; q.bk = (q.bk || 0) + 1; q.kicked = true; pop(b.x, b.y - 11); hitSnd(p, .55); p.hitS = .055 }
 }
 function preStep(dt) {
   const q = pre; q.time += dt; q.t -= dt; q.cd -= dt; time = q.time;
   q.all.forEach((p, i) => {
     swingStep(p, dt); if (p.far) return isleFar(p, dt); p.rcd -= dt; { const up = p.roll > 0; p.roll -= dt; if (up && p.roll <= 0) { p.landT = q.time; p.land = .3; snd('land', .45) } } p.land = Math.max(0, (p.land || 0) - dt); let dx = 0, dy = 0; if (!i) { dx = dirX() + touch.mx; dy = dirY() + touch.my; const wx = q.cam.x + (mouse.x - innerWidth / 2) / q.z, wy = q.cam.y + (mouse.y - innerHeight / 2) / q.z; if (touch.ax || touch.ay) p.aimT = q.time; p.a = touch.on ? (touch.ax || touch.ay ? Math.atan2(touch.ay, touch.ax) : dx && !aimHeld(p, q.time) && (!padOn || save.gfx.padl) ? Math.atan2(0, dx) : p.a) : Math.atan2(wy - p.y + GUNY, wx - p.x); if (p.roll <= 0 && (mouse.down || touch.fire || q.time - (q.fq ?? -9) < Math.max(.3, clickFor(p, q.time) - .15)) && q.cd <= 0) { q.fq = -9; q.sc = (q.sc || 0) + 1; p.emote = null; isleSwing(p) } }
-    if (!i) { if (mouse.down && p.roll <= 0) q.fq = -9; p.indx = dx; p.indy = dy; if (p.roll <= 0) { const n = rollDue(p, q.time, keys[keyOf('roll')]); if (n) preFlip(n > 1) } } if (p.roll > 0) { steer(p, dx, dy, dt); dx = p.rx; dy = p.ry } const l = Math.hypot(dx, dy); if (l > 0) p.emote = null; const v = p.roll > 0 ? RV * (p.boost ? 1.1 : 1) : quick(p) ? 236 : 215, m = Math.max(1, l); p.x += (dx / m * v + (p.vx || 0)) * dt; p.y += (dy / m * v + (p.vy || 0)) * dt; p.vx = (p.vx || 0) * Math.exp(-7 * dt); p.vy = (p.vy || 0) * Math.exp(-7 * dt); p.moving = l > .1; p.rev = p.moving && dx * Math.cos(p.a) < -.1; stride(p, p.moving ? v * Math.min(1, l) : 0, dt, p.rev); prePush(p); const b = q.ball, d = Math.hypot(b.x - p.x, b.y - p.y); if (d < 27) { const k = 340 + (p.roll > 0 ? 240 : 0); b.vx = (b.x - p.x) / (d || 1) * k; b.vy = (b.y - p.y) / (d || 1) * k; q.bk = (q.bk || 0) + 1; q.kicked = true; snd('t_wood', .4, {r:.8}) }
+    if (!i) { if (mouse.down && p.roll <= 0) q.fq = -9; p.indx = dx; p.indy = dy; if (p.roll <= 0) { const n = rollDue(p, q.time, keys[keyOf('roll')]); if (n) preFlip(n > 1) } } if (p.roll > 0) { steer(p, dx, dy, dt); dx = p.rx; dy = p.ry } const l = Math.hypot(dx, dy); if (l > 0) p.emote = null; const v = p.roll > 0 ? RV * (p.boost ? 1.1 : 1) : quick(p) ? 236 : 215, m = Math.max(1, l); p.x += (dx / m * v + (p.vx || 0)) * dt; p.y += (dy / m * v + (p.vy || 0)) * dt; p.vx = (p.vx || 0) * Math.exp(-7 * dt); p.vy = (p.vy || 0) * Math.exp(-7 * dt); p.moving = l > .1; p.rev = p.moving && dx * Math.cos(p.a) < -.1; stride(p, p.moving ? v * Math.min(1, l) : 0, dt, p.rev); prePush(p);
   });
-  const b = q.ball; b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.vx * dt * .06; b.vx *= Math.exp(-1.5 * dt); b.vy *= Math.exp(-1.5 * dt); if (!preIn(b.x, b.y, 40)) { const a = Math.atan2(b.y, b.x); b.vx = -Math.cos(a) * 220; b.vy = -Math.sin(a) * 220 }
-  q.hit = q.hit.map(h => h - dt);
   isleStep(dt); if (pre !== q || state !== 'pre') return; preScreen(dt); if (q.t <= 0) { if (mapReady()) isleGo(dt); else warmStep(26) }
 }
 $('preGo').onclick = () => { audio(); isleReady() }; $('preX').onclick = () => showMenu();

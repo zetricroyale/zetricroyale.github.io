@@ -26,6 +26,7 @@ function sparkle(p, dt) { if (quick(p) && p.moving && dist(p, view) < 1100) for 
 const evade = () => false;
 function makeP(x, y, k, name, bot) { const wr = bot && Math.random() < .45 ? pickOf(WRAPS.filter(w => !w.gem)).id : 'none'; return { look: k, wrapOn: bot ? () => wr : w => save.wrap[w] || 'none', x, y, name, bot, r: R0, hp: 100, pads: 0, padhp: 0, padmax: 0, tea: 25, team: 0, mate: 0, down: false, rev: 0, patch: 0, bang: 0, gas: 0, marble: 0, ammo: { light: 0, medium: 0, shell: 0, heavy: 0, nade: 0 }, guns: [null, null], slot: 2, a: rnd(0, TAU), cd: 0, rel: 0, roll: 0, rcd: 0, slip: 0, swing: 0, kick: 0, flash: 0, drink: false, patching: 0, outs: 0, dmg: 0, vx: 0, vy: 0, out: false, think: Math.random(), skill: rnd(.6, 1.25) * DIFF[save.diff].k, pop: 0, fly: 0, seenT: 0, bloom: 0 } }
 function newMatch() {
+  lite = Math.max(0, +lite - 1); // a new match gets another try with a sharper picture
   buildWorld(); items = []; shots = []; fx = []; nums = []; marbles = []; bangs = []; clouds = []; feed = []; watch = null; time = 0; HOUSES.forEach(h => h.fade = 1);
   drops = []; dropT = 45; dropN = 0; seenH = new Set(); hereP = null; hereT = {}; stockTown(); carts = parkCarts();
   save.spot = null; const start = { x: S / 2, y: S / 2 }; if (PMQ.go) pmPeople(); else {
@@ -124,8 +125,10 @@ function knock(q, by) {
   if (by && by !== q) { by.outs++; if (by === me) { gotPop(q.name); snd('ko', .85) } }
   tell(by && by !== q ? { by, to: q, w: cause === 'frag' ? 'boom' : cause ?? gunOf(by)?.w ?? 'bat' } : { to: q, w: cause === 'frag' ? 'boom' : cause === 'boom' || cause === 'gas' ? cause : 'storm' });
   if (by === me && q !== me) track('outs', 1); popFrom = { x: q.x, y: q.y }; puff(q.x, q.y, 10, '#fff3dc'); bury(q); const sc = () => { const p = freeNear(q.x, q.y + 6, 46); return [p.x, p.y] };
-  for (const u of q.guns) if (u) drop(...sc(), { k: 'gun', ...u }); for (const a in q.ammo) if (q.ammo[a] > 0) drop(...sc(), { k: 'ammo', a, n: Math.min(q.ammo[a], 120) });
-  pourOut(Math.min(q.tea, 90), n => drop(...sc(), { k: 'tea', n })); if (q.padmax) drop(...sc(), { k: 'pad', n: q.padmax, have: Math.max(1, q.pads) }); if (q.patch) drop(...sc(), { k: 'patch', n: q.patch }); if (q.bang) drop(...sc(), { k: 'bang', n: q.bang }); if (q.gas) drop(...sc(), { k: 'gas', n: q.gas }); if (q.marble) drop(...sc(), { k: 'marble', n: q.marble });
+  for (const u of q.guns) if (u) drop(...sc(), { k: 'gun', ...u }); // a bot leaves what is worth picking up: ammo for the guns it had, one juice, one kind of grenade. Without this the last circle is buried under leftovers
+  const few = !!q.bot; for (const a in q.ammo) if (q.ammo[a] > 0 && (!few || q.guns.some(u => u && GUNS[u.w].a === a))) drop(...sc(), { k: 'ammo', a, n: Math.min(q.ammo[a], 120) });
+  if (few) { if (q.bang) q.gas = q.marble = 0; else if (q.gas) q.marble = 0 }
+  pourOut(few ? q.tea >= 40 ? 40 : q.tea >= 20 ? 20 : Math.min(q.tea, 10) : Math.min(q.tea, 90), n => drop(...sc(), { k: 'tea', n })); if (q.padmax) drop(...sc(), { k: 'pad', n: q.padmax, have: Math.max(1, q.pads) }); if (q.patch) drop(...sc(), { k: 'patch', n: q.patch }); if (q.bang) drop(...sc(), { k: 'bang', n: q.bang }); if (q.gas) drop(...sc(), { k: 'gas', n: q.gas }); if (q.marble) drop(...sc(), { k: 'marble', n: q.marble });
   q.guns = [null, null]; popFrom = null;
   // nobody left standing: the whole team is out
   const T = mates(q).filter(o => !o.out); if (T.length && T.every(o => o.down)) for (const o of T) if (!o.out) knock(o, o.downBy);
@@ -148,7 +151,7 @@ function take(p, it) {
   const i = items.indexOf(it); if (i < 0) return; if (copies(p)) { if (!freeFor(p, it)) return; (it.got ??= new WeakSet()).add(p) } else items.splice(i, 1);
   if (it.k === 'ammo') p.ammo[it.a] = Math.min(LIM[it.a], p.ammo[it.a] + it.n); if (it.k === 'tea') p.tea = Math.min(200, p.tea + it.n); if (it.k === 'patch') p.patch = Math.min(5, p.patch + it.n); if (THR.includes(it.k)) p[it.k] = Math.min(it.k === 'marble' ? 9 : 6, p[it.k] + it.n);
   if (it.k === 'pad') { if (p.padmax && !p.bot) tossVest(p); p.padmax = it.n; p.pads = it.have ?? it.n; p.padhp = p.pads ? it.hp || 25 : 0; shieldFx(p, 'up'); if (p === me) say(`Level ${it.n} vest on`, 1.6) }
-  if (it.k === 'gun') { const was = holds(p); let s = p.guns.indexOf(null); if (s < 0) { s = p.slot < 2 ? p.slot : 0; const o = p.guns[s]; drop(p.x + rnd(-10, 10), p.y + 16, { k: 'gun', ...o }) } p.guns[s] = { w: it.w, r: it.r, mag: it.mag }; p.slot = s; p.drink = false; takeOut(p, was) }
+  if (it.k === 'gun') { const was = holds(p); let s = p.guns.indexOf(null); if (s < 0) { s = p.slot < 2 ? p.slot : 0; const o = p.guns[s]; if (!copies(p)) drop(p.x + rnd(-10, 10), p.y + 16, { k: 'gun', ...o }) } p.guns[s] = { w: it.w, r: it.r, mag: it.mag }; p.slot = s; p.drink = false; takeOut(p, was) }
   if (!copies(p) && dist(p, me) < 700) fx.push({ k: 'grab', it, x: it.x, y: it.y, to: p, t: .2, m: .2 }); if (p === me) { fx.push({ k: 'take', x: it.x, y: it.y, t: .4, m: .4, c: RAR(it) >= 0 ? TIERS[RAR(it)].c : GLOWC[it.k] }); track('loot', 1) } if (p === me) snd('p_'+it.k, .7);
 }
 function nearest(list, p, m, ok = () => true) { let b = null; for (const o of list) { const d = dist(o, p); if (d < m && ok(o)) { m = d; b = o } } return b }
@@ -157,7 +160,7 @@ function scoop(p) { if (p.out || p.down || p.cart) return false; const d = neare
 function use(p) {
   if (p.out || p.down) return; if (p.roll > 0) { if (!scoop(p)) p.uq = time; return } const hurtM = squad > 1 && nearest(P, p, 58, o => o !== p && o.down && !o.out && ally(o, p)); if (hurtM) { p.help = p.help === hurtM ? null : hurtM; p.drink = false; p.patching = 0; p.rel = 0; return } if (p.cart) { p.cart.rider = null; p.cart.v = 0; p.cart = null; p.y += 30; push(p, p.r); return }
   const d = nearest(drops, p, 82, o => o.on); if (d) return openDrop(d, p); const it = nearest(items, p, 62, o => o.k === 'gun' || o.k === 'pad'); if (it) return take(p, it);
-  const c = nearest(carts, p, 62, o => !o.rider); if (c) { c.rider = p; p.cart = c; if (p === me) track('ride', 1); p.drink = false; p.rel = 0; if (p === me) say('Press E to hop off', 2) }
+  const c = nearest(carts, p, 76, o => !o.rider); if (c) { c.rider = p; p.cart = c; if (p === me) track('ride', 1); p.drink = false; p.rel = 0; if (p === me) say('Press E to get out', 2) }
 }
 const hiddenIn = p => bushes.some(b => Math.hypot(b.x - p.x, (b.y - p.y) * 1.2) < b.r - 6);
 function sees(p, q, m = 720) { if (q.creep && p.bot && time - (q.hitT || -9) > 1 && q.kick <= 0) m *= .55; const d = dist(p, q); if (d > m || q.out || q.fly) return false; if (hiddenIn(q) && d > 95 && time - (q.hitT || -9) > .6 && q.kick <= 0) return false; return clear(p, q) }
@@ -174,7 +177,7 @@ function walk(p, dx, dy, dt) {
 }
 function drive(p, dx, dy, dt) {
   const c = p.cart, l = Math.hypot(dx, dy); if (l) { let d = Math.atan2(dy, dx) - c.a; d = Math.atan2(Math.sin(d), Math.cos(d)); c.a += clamp(d, -4 * dt, 4 * dt); c.v = Math.min(430, c.v + 420 * dt) } else c.v *= Math.exp(-1.6 * dt);
-  if (terrAt(c.x, c.y) === 2) c.v = Math.min(c.v, 130); const ox = c.x + Math.cos(c.a) * c.v * dt, oy = c.y + Math.sin(c.a) * c.v * dt; c.x = ox; c.y = oy; push(c, 22); const off = Math.hypot(c.x - ox, c.y - oy);
+  if (terrAt(c.x, c.y) === 2) c.v = Math.min(c.v, 130); const ox = c.x + Math.cos(c.a) * c.v * dt, oy = c.y + Math.sin(c.a) * c.v * dt; c.x = ox; c.y = oy; for (const o of [-34, 34, 0]) { const q = { x: c.x + o, y: c.y - 6 }; push(q, 19); c.x += q.x - c.x - o; c.y += q.y - c.y + 6 } const off = Math.hypot(c.x - ox, c.y - oy);
   if (off > c.v * dt * .5 && c.v > 240) { for (const o of near(ox, oy, 26).slice()) if (o.k === 'supply') hitDrop(o.d, 60, p); else if (specOf(o)) hitThing(o, 60, p, midX(o), baseY(o)); c.hp -= 15; c.v *= .25; shake = Math.max(shake, 6); snd('crash', .8*vol(c), {p:c}) }
   c.x = clamp(c.x, 30, S - 30); c.y = clamp(c.y, 40, S - 30); p.x = c.x; p.y = c.y;
   if (c.v > 200) for (const q of P) if (q !== p && !q.out && !ally(p, q) && dist(q, c) < 38 && time - (q.ram || -9) > .8) { q.ram = time; cause = 'cart'; hurt(q, 40, p); cause = null; q.vx += Math.cos(c.a) * 480; q.vy += Math.sin(c.a) * 480 }
@@ -314,7 +317,7 @@ function render(dt) {
   for (const f of fx) if (f.k === 'scorch') drawScorch(g, f);
   for (const f of fx) if (f.k === 'ring') { g.globalAlpha = f.t / f.m * .7; g.strokeStyle = '#cfefff'; g.beginPath(); g.ellipse(f.x, f.y, 24 - f.t * 18, 13 - f.t * 10, 0, 0, TAU); g.stroke(); g.globalAlpha = 1 }
   const vis = o => !eye || eye.fly || o === eye || clear(eye, o), list = [], roofs = [], inHouse = eye && !eye.fly && houseAt(eye), peek = eye && !eye.fly && !inHouse ? peekAt(eye) : null, myHouse = inHouse || peek?.h;
-  for (const it of items) if (on(it.x, it.y) && vis(it)) list.push([it.y - 30, () => drawItem(g, it, t)]);
+  LOOT9.n = LOOT9.c; LOOT9.c = 0; for (const it of items) if (on(it.x, it.y) && vis(it)) list.push([it.y - 30, () => drawItem(g, it, t)]);
   for (const o of near((X0 + X1) / 2, (Y0 + Y1) / 2, Math.max(w, h) / z / 2 + 170)) {
     if (o.k === 'wall' || o.k === 'win') { const a = o.house !== myHouse || o.w <= o.h ? 1 : o.inr ? (eye.y < o.y + 4 && eye.y > o.y - 74 ? .42 : 1) : o.y > o.house.y + o.house.h / 2 ? .5 : 1; list.push([o.y + o.h - (o.k === 'win' ? 0 : 0), () => drawWall(g, o, a)]) }
     else if (o.k === 'tree') { const s = treeSprite(o.v), q = o.s, cov = eye && !eye.fly && Math.abs(eye.x - o.x) < 52 * q && eye.y < o.y && eye.y > o.y - 145 * q; o.al = lerp(o.al ?? 1, cov ? .38 : 1, .15); list.push([o.y, () => { castS(g, o.x + 6, o.y + 3, 36 * q, 12 * q); g.globalAlpha = o.al; g.save(); g.translate(o.x, o.y); g.transform(1, 0, Math.sin(t * 1.1 + o.x) * .018, 1, 0, 0); g.drawImage(s, -75 * q, -150 * q, 150 * q, 170 * q); g.restore(); g.globalAlpha = 1 }]) }
@@ -329,7 +332,7 @@ function render(dt) {
   const shown = []; if (state !== 'menu') for (const p of P) {
     if (p.fly || !on(p.x, p.y) || p.out && t - p.outT > .85) continue; if (p !== eye && !(ally(p, me) && !p.out)) { if (!vis(p)) continue; if (!p.out && eye && !eye.fly && !sees(eye, p, 2000)) continue; const ho = houseAt(p); if (ho && ho !== myHouse && ho.fade > .5) continue } shown.push(p);
     list.push([p.y, () => { const u = p.down ? null : gunOf(p), jx = p.flash > 0 ? (p.jolt || 0) * p.flash * 38 : 0; if (p.out) g.globalAlpha = clamp((.85 - (t - p.outT)) * 4, 0, 1); const W = inHand(p); inSize(g, p.x, p.y, () => { if (p.pop > 0) { g.save(); g.beginPath(); g.rect(p.x - 40, p.y - 90, 80, 92); g.clip(); drawFolk(g, p.look, p.x, p.y + p.pop * 75, p.a, t, { pads: p.pads, gun: null }); g.restore(); E(g, p.x, p.y + 4, 20, 7, '#6b4a3a', 2) } else {
-      if (p.wet) { g.save(); g.beginPath(); g.rect(p.x - 60, p.y - 90, 120, 82); g.clip() } if (p.down) downRing(g, p, t); if (p.cart) { drawFolk(g, p.look, p.x, p.y - 13, p.cart.a, t, { pads: p.pads, gun: null }); g.save(); g.translate(p.x, p.y); g.scale(1 / PS, 1 / PS); g.translate(-p.x, -p.y); drawCart(g, p.cart, t); g.restore() }
+      if (p.wet) { g.save(); g.beginPath(); g.rect(p.x - 60, p.y - 90, 120, 82); g.clip() } if (p.down) downRing(g, p, t); if (p.cart) { const rim = k => { g.save(); g.translate(p.x, p.y); g.scale(1 / PS, 1 / PS); g.translate(-p.x, -p.y); drawCart(g, p.cart, t, k); g.restore() }; rim(1); drawFolk(g, p.look, p.x - 12 * (p.cart.f9 || 1), p.y - 15, p.cart.f9 < 0 ? Math.PI : 0, t, { pads: p.pads, gun: null, noShadow: true }); rim(2) }
       else drawFolk(g, p.look, p.x + jx, p.y, p.a, p.emote ? t - p.emT : t + p.look.skin, { emote: p.emote, wrap: W.wrap, eq: p.drT > 0 ? 1 - p.drT / p.drM : 1, rel: p.rel > 0 && u ? 1 - p.rel / (p.relT || 1) : 0, move: p.moving && !p.out, rev: p.moving && (p.mx || 0) * Math.cos(p.a) < -20, gait: p.out || p.pout || p.cart ? 0 : p.gait || 0, ph: p.ph || 0, turn: p.turn, fc: p.down ? p.cf || p.fc : p.fc, pads: p.pads, gun: p.down || p.help ? null : W.gun, thr: W.thr, tier: W.tier, tw: swingT(p, t), roll: p.roll > 0 ? p.roll / FLIP : 0, rd: p.rf, rtw: p.rtw, out: p.out || !!p.pout, down: p.down && !p.pout, crawl: p.moving, swing: p.swing, sw: p.sw, creep: p.creep, slip: p.slip, fall: p.out || p.pout ? (t - (p.out ? p.outT : p.pout)) / .3 : p.down ? (t - (p.downT ?? -9)) / .27 : 1, drink: p.drink, flash: p.flash, kick: p.kick });
       if (p.wet) g.restore(); drawShield(g, p, t) } }); g.globalAlpha = 1 }]);
   }
@@ -348,14 +351,14 @@ function render(dt) {
   for (const o of roofs) { sg.globalAlpha = o.fade; sg.globalCompositeOperation = 'destination-out'; sg.fillStyle = '#000'; sg.beginPath(); roofShape(sg, o); sg.fill(); sg.globalCompositeOperation = 'source-over'; sg.globalAlpha = 1 }
   if (eye && !eye.fly) { for (const o of near(view.x, view.y, Math.max(w, h) / z / 2 + 170).filter(o => o.k === 'tree')) if (o.al > .9 && [0, -34, 34].some(d => clear(eye, { x: o.x + d, y: o.y + 6 }))) { const n = o.s; sg.globalCompositeOperation = 'destination-out'; sg.drawImage(treeSprite(o.v), 0, 0, treeSprite(o.v).width, treeSprite(o.v).height * .74, o.x - 75 * n, o.y - 150 * n, 150 * n, 170 * n * .74); sg.globalCompositeOperation = 'source-over'; sg.globalAlpha = 1 } sg.globalCompositeOperation = 'source-over' }
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(shade, 0, 0, w, h); base(g); if (eye && !eye.fly) for (const f of fx) if (f.k === 'heard' && f.o !== eye && on(f.x, f.y) && !shown.includes(f.o)) drawHeard(g, f, eye);
-  g.globalCompositeOperation = 'lighter'; for (const l of lamps) if (on(l.x, l.y, 100) && lit(l)) g.drawImage(warm, l.x - 95, l.y - 145, 190, 190); for (const l of doorLights) if (on(l.x, l.y, 100) && lit(l)) g.drawImage(warm, l.x - 52, l.y - 58, 104, 104); for (const l of winLights) if (on(l.x, l.y, 100) && lit(l)) g.drawImage(warm, l.x - 46, l.y - 42, 92, 84); g.globalCompositeOperation = 'source-over';
+  stormLights(g, on, lit);
   drawStrings(g, t, on, eye); drawAir(g, t, X0, Y0, X1 - X0, Y1 - Y0, !fxOn('air') || !!inHouse);
   if (state !== 'menu' && zone) drawStorm(g, t, X0, Y0, X1, Y1, on, eye);
   if (state !== 'menu') drawDropSky(g, t, on); drawSky(g, t, air, X0, Y0, X1, Y1, on);
   g.textAlign = 'center'; for (const p of shown) if (p !== me && !p.out && p.pop <= 0) { const mine = ally(p, me), y = p.y - (p.down ? 54 : 71) - (p.roll > 0 ? 14 : 0); label(p.name, p.x, y, 13, mine ? TEAMC[p.mate] : '#fff3dc'); if (mine) lifeBar(g, p, p.x, y + 4) } for (const p of shown) if (p.talk && !p.out) chatBub(g, p, p.x, p.y - (p.down ? 54 : 71) - (p.roll > 0 ? 14 : 0) - (p === me ? 2 : 14));
   drawNums(g);
   if (state === 'play' && me && !me.fly) {
-    const dd = !me.cart && nearest(drops, me, 82, o => o.on), it = !dd && nearest(items, me, 62, o => o.k === 'gun' || o.k === 'pad'), c = !dd && !it && !me.cart && nearest(carts, me, 62, o => !o.rider); const dn = squad > 1 && !me.down && nearest(P, me, 58, o => o !== me && o.down && !o.out && ally(o, me)); near1 = !me.down && !me.help && (dn || dd || it || c); near1 ? ask(dd, it, c, dn) : ask();
+    const dd = !me.cart && nearest(drops, me, 82, o => o.on), it = !dd && nearest(items, me, 62, o => o.k === 'gun' || o.k === 'pad'), c = !dd && !it && !me.cart && nearest(carts, me, 76, o => !o.rider); const dn = squad > 1 && !me.down && nearest(P, me, 58, o => o !== me && o.down && !o.out && ally(o, me)); near1 = !me.down && !me.help && (dn || dd || it || c); near1 ? ask(dd, it, c, dn) : ask();
   }
   if (me?.fly || me?.out || state !== 'play') { near1 = null; ask() }
   pingStep(); g.setTransform(dpr, 0, 0, dpr, 0, 0); if (state !== 'menu' && me && (PNG9.list.length || PNG9.down)) pingDraw(g, w, h); if (eye && !eye.fly && zone && Math.hypot(eye.x - zone.x, eye.y - zone.y) > zone.r) stormScreen(g, t, w, h); if (hurtT > 0) { const d = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .35, w / 2, h / 2, Math.max(w, h) * .65); d.addColorStop(0, '#ff3a4a00'); d.addColorStop(1, `rgba(255,58,74,${clamp(hurtT * 1.3, 0, .45)})`); g.fillStyle = d; g.fillRect(0, 0, w, h) }
@@ -385,7 +388,7 @@ function hereNow(dt) {
 }
 
 // ---------- map and HUD ----------
-let near1 = null, lite = false;
+let near1 = null, lite = 0;
 
 // ---------- input ----------
 addEventListener('keydown', e => {
