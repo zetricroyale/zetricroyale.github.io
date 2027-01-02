@@ -34,7 +34,7 @@ function isleHeed(p, o, name) {
 }
 function isleFar(p, dt) {
   if (p.roll > 0 && (p.roll -= dt) <= 0) p.land = .3; p.land = Math.max(0, (p.land || 0) - dt); const q = p.q; if (!q.length) return; const at = performance.now() - 170; let b = q.findIndex(o => o.t > at), A, B2; if (b < 0) { A = B2 = q.at(-1) } else { A = q[Math.max(0, b - 1)]; B2 = q[b] }
-  const k = B2.t > A.t ? clamp((at - A.t) / Math.min(400, B2.t - A.t), 0, 1) : 1, e = 1 - Math.exp(-24 * dt), ox = p.x, oy = p.y; p.x = lerp(p.x, lerp(A.x, B2.x, k), e); p.y = lerp(p.y, lerp(A.y, B2.y, k), e); let d = B2.a - p.a; p.a += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-20 * dt)); const v = Math.hypot(p.x - ox, p.y - oy) / dt; p.moving = v > 14; p.rev = p.moving && (p.x - ox) * Math.cos(p.a) < -.1; stride(p, p.moving ? Math.min(v, 260) : 0, dt, p.rev)
+  const k = B2.t > A.t ? clamp((at - A.t) / Math.min(400, B2.t - A.t), 0, 1) : 1, e = 1 - Math.exp(-24 * dt), ox = p.x, oy = p.y; p.x = lerp(p.x, lerp(A.x, B2.x, k), e); p.y = lerp(p.y, lerp(A.y, B2.y, k), e); let d = B2.a - p.a; p.a += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-20 * dt)); const v = Math.hypot(p.x - ox, p.y - oy) / dt; p.moving = v > 14; p.rev = p.moving && (p.x - ox) * Math.cos(p.a) < -.1; if (p.roll > 0 && Math.abs(p.x - ox) > 70 * dt) p.rf = p.bf = Math.sign(p.x - ox); stride(p, p.moving ? Math.min(v, 260) : 0, dt, p.rev)
 }
 
 // ---- the countdown ----
