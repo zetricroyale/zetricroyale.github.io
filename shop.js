@@ -10,7 +10,7 @@ function dailyShop() {
   if (dailyC?.day === today()) return dailyC; const R = seeded([...today()].reduce((a, c) => a * 33 + c.charCodeAt(0) | 0, 99)), mix = L => L.map(a => [R(), a]).sort((a, b) => a[0] - b[0]).map(a => a[1]), sell = i => !i.free && !i.pass && !i.gem;
   const wearS = []; for (const s in COS) if (s !== 'melee') for (const i of COS[s]) if (sell(i)) wearS.push([s, i]); const one = s => L => L.filter(sell).map(i => [s, i]);
   const cl = [], seen = {}; for (const a of mix(wearS)) if ((seen[a[0]] = (seen[a[0]] || 0) + 1) < 4 && cl.length < 15) cl.push(a);
-  const parts = [['Clothes', 'Tops, bottoms, shoes, hats, glasses and backs', cl], ['Gun skins', 'Every skin has its own bullets and sound', mix(one('wrap')(WRAPS)).slice(0, 4)], ['Melee', 'Looks only, every melee weapon hits the same', mix(one('melee')(MELEE)).slice(0, 3)], ['Emotes', 'Press the emote button in the lobby', mix(one('emote')(EMOTES)).slice(0, 3)]], items = parts.flatMap(p => p[2]), off = {};
+  const parts = [['Clothes', 'Everything you can wear', cl], ['Gun skins', 'Every skin has its own bullets and sound', mix(one('wrap')(WRAPS)).slice(0, 4)], ['Melee', 'Looks only, every melee weapon hits the same', mix(one('melee')(MELEE)).slice(0, 3)], ['Emotes', 'Press the emote button in the lobby', mix(one('emote')(EMOTES)).slice(0, 3)]], items = parts.flatMap(p => p[2]), off = {};
   mix(items).slice(0, 3).forEach(([s, i], k) => off[s + ':' + i.id] = [.4, .25, .25][k]); return dailyC = { day: today(), parts, items, off, sets: mix(SETS).sort((a, b) => b.q - a.q).slice(0, 3) }
 }
 const offOf = (s, i) => dailyShop().off[s + ':' + i.id] || 0, dealCost = (s, i) => Math.round(priceOf(i) * (1 - offOf(s, i)) / 5) * 5;
@@ -20,7 +20,7 @@ const setCost = x => x.gem ? Math.round(x.gem * setSum(x) / setSum(x, true) / 10
 const inSets = (s, id) => [...SETS, ...GSETS].filter(x => x.l[s] === id).map(x => x.n);
 
 // ---- the preview on the left ----
-const dressed = x => newLook(save.look, x.set ? { glasses: 'none', back: 'none', ...x.set.l } : COS[x.s] ? { [x.s]: x.i.id } : {});
+const dressed = x => newLook(save.look, x.set ? { glasses: 'none', back: 'none', neck: 'none', ...x.set.l } : COS[x.s] ? { [x.s]: x.i.id } : {});
 function rays(g, W, H, cx, cy, c1, c2, t) { const d = g.createRadialGradient(cx, cy, 10, cx, cy, Math.max(W, H) * .8); d.addColorStop(0, c1); d.addColorStop(1, c2); g.fillStyle = d; g.fillRect(0, 0, W, H); g.fillStyle = '#ffffff17'; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + t * .12; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * 1400, cy + Math.sin(a) * 1400); g.lineTo(cx + Math.cos(a + .24) * 1400, cy + Math.sin(a + .24) * 1400); g.fill() } }
 function podium(g, x, y, k, c) { g.save(); g.translate(x, y); g.scale(k, k * .3); E(g, 0, 26, 172, 172, '#1514324a'); E(g, 0, 14, 160, 160, blend(c, '#151032', .55)); E(g, 0, -6, 152, 152, blend(c, '#ffffff', .25)); E(g, 0, -6, 122, 122, blend(c, '#ffffff', .5)); g.restore() }
 function drawView(g, W, H, v, t) {

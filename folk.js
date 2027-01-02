@@ -107,7 +107,7 @@ function upperParts(L) {
   return [g => { paintBack(g, bk); headed(g, () => { if (hat.t) { g.save(); g.lineCap = 'round'; hatBack(g, hat, cov ? 0 : H.big || 0); g.restore() } }) },
   cov < 2 || H.keep ? g => headed(g, () => hid(g, () => hairLow(g, L.hair, hc, skin, cov > 0))) : null,
   g => { g.save(); g.translate(.4, 0); g.scale(1.16, 1); g.translate(-.4, 0); paintTorso(g, sh, skin); g.restore(); if (['pack', 'tank', 'lampp', 'satch'].includes(bk.t)) { line(g, shd2(bk.t === 'tank' ? '#8a8fa8' : bk.a), 1.8, [-5, -31], [-5.6, -18]); if (bk.t === 'satch') line(g, shd2(bk.a), 1.7, [5.4, -31], [-7, -17]) }
-    headed(g, () => { if (cov < 2 && !H.ear) for (const x of [-12.6, 14.6]) { E(g, x, -41.6, 2.7, 3.3, skin); E(g, x, -41.5, 1.4, 1.9, sk) } flat(g, skin, HEAD); paintFace(g, skin, ey) }) },
+    const nk = byId('neck', L.neck); if (nk.t) paintNeck(g, nk); headed(g, () => { if (cov < 2 && !H.ear) for (const x of [-12.6, 14.6]) { E(g, x, -41.6, 2.7, 3.3, skin); E(g, x, -41.5, 1.4, 1.9, sk) } flat(g, skin, HEAD); paintFace(g, skin, ey) }) },
   cov < 2 ? g => headed(g, () => hid(g, () => hairTop(g, L.hair, hc, skin, cov > 0))) : null,
   g => headed(g, () => { const gl = byId('glasses', L.glasses); if (gl.t) paintGlasses(g, gl, ey, skin); if (hat.t) { g.save(); g.lineCap = g.lineJoin = 'round'; paintHat(g, hat, hc, skin, cov ? 0 : H.big || 0); g.restore() } })];
 }
@@ -122,7 +122,7 @@ function paintLeg(g, L) {
   const pants = () => { cel(g, a, P, 1.6, 0); if (p.p) clipTo(g, P, () => { g.save(); g.translate(0, 12); pattern(g, p.p, a, b); g.restore() }); if (p.t === 'track') line(g, b, 1.2, [-1.6, -1], [-1.4, 9]); if (p.t === 'cargo') B(g, -2.8, 2, 4, 3.6, .7, b); if (p.t === 'jogg') B(g, -2.8, 7.8, 5.6, 1.7, .7, shd(a)); if (p.t === 'jeans' && !p.p) B(g, -2.8, 8.2, 5.6, 1.4, 0, mx(a, .26)); clipTo(g, P, () => { const k = blend(a, '#1d1330', .45), l = mx(a, .25); line(g, k, .7, [1.9, -2], [1.7, 9]); for (const [y, w] of [[1.8, 2.4], [4.4, 3], [6.8, 2.2]]) { line(g, k, .75, [-2.8, y], [-2.8 + w, y + .7]); line(g, l, .55, [-2.8, y + .8], [-2.8 + w * .8, y + 1.4]) } if (p.t === 'jeans' && !p.p) { line(g, '#d9a86a', .45, [2.5, -2], [2.3, 8]); line(g, '#d9a86a', .5, [-2.8, 8.4], [2.8, 8.4]) } if (p.t === 'cargo') { line(g, k, .6, [-2.8, 2.9], [1.2, 2.9]); E(g, -.8, 3.4, .45, .45, '#e8dcc0') } }) }; if (s.t === 'welly') { g.save(); g.beginPath(); g.rect(-9, -5, 20, 8.8); g.clip(); pants(); g.restore() } else pants();
   if (s.t === 'bunny') { cel(g, c, q => { q.ellipse(3, 6.4, 1.3, 2.8, -.2, 0, TAU); q.moveTo(7, 6.4); q.ellipse(5.4, 6.4, 1.3, 2.8, .2, 0, TAU) }, .4, .4); cel(g, c, q => q.ellipse(2, 9.9, 5.4, 2.6, 0, 0, TAU), 1, 1); E(g, 4.8, 9.2, .6, .7, '#20242e'); E(g, 7, 10, .8, .6, d) }
 }
-const lookKey = L => L._k ??= [L.skin, L.hair, L.hairc, L.shirt, L.pants, L.shoes, L.hat, L.glasses, L.back].join('|');
+const lookKey = L => L._k ??= [L.skin, L.hair, L.hairc, L.shirt, L.pants, L.shoes, L.hat, L.glasses, L.back, L.neck || 'none'].join('|');
 const newLook = (L, o) => { const n = { ...L, ...o }; delete n._k; return n };
 // the sheet everything above the legs is painted on, and where its corner lies
 const UW = 96, UH = 106, UX = -48, UY = -100, upperS = (L, k = 4) => outlined('u' + lookKey(L) + k, UW, UH, k, g => { g.translate(-UX, -UY); paintUpper(g, L) }), probe = (() => { const c = document.createElement('canvas'); c.width = UW / 2; c.height = UH / 2; return c.getContext('2d', { willReadFrequently: true }) })(), legS = (L, k = 4) => outlined('l' + [L.skin, L.pants, L.shoes] + k, 24, 24, k, g => { g.translate(9, 6); paintLeg(g, L) });
@@ -134,7 +134,7 @@ const EPOSE = {
 };
 // how big each gun is in the hands, and where the front hand holds it. Every gun fits between the back shoulder and an outstretched arm.
 const HELD = [.7, .68, .62, .62, .56, .6, .66, .68, .58, .62], HOLD2 = [7, 13, 24, 21, 21, 20, 17, 3, 22, 21], GRIP = 7;
-const heldSize = w => HELD[w] ?? .86, muzzleAt = w => GRIP + GUNS[w].len * heldSize(w);
+const MELSZ = .92, heldSize = w => HELD[w] ?? MELSZ, muzzleAt = w => GRIP + GUNS[w].len * heldSize(w);
 // how big people stand in the world, and how high above the ground they carry a gun. Shots, names, shields and hits all go by it
 const PS = .88, GUNY = 16 * PS, inSize = (g, x, y, f) => { g.save(); g.translate(x, y); g.scale(PS, PS); g.translate(-x, -y); f(); g.restore() };
 // changing weapons: the old one goes down to the hip, the new one swings up and settles (0 to 1, back to 0 when it is ready)
@@ -175,8 +175,8 @@ const swingEase = k => 1 - (1 - clamp((k - .04) / .52, 0, 1)) ** 2.4;
 function swingArc(sw, aim) { const c = sw.d < 0 ? -1.57 : sw.d > 0 ? 1.57 : clamp(aim, -.7, .7) * .8; return sw.n === 2 ? [c - 2.3, c + 4.5] : sw.n ? [c + 1.5, c - 1.75] : [c - 2.15, c + 1.3] }
 // the trail: a flat crescent, thin where the swing began and full at the blade, with two loose ends
 function crescent(g, a0, a1, R, W, c, al) {
-  const n = 30, d = a1 - a0, arc = (r0, r1, k0, k1, w) => { g.beginPath(); for (let i = 0; i <= n; i++) { const k = i / n, q = a0 + d * lerp(k0, k1, k); g.lineTo(Math.cos(q) * r0, Math.sin(q) * r0) } for (let i = n; i >= 0; i--) { const k = i / n, q = a0 + d * lerp(k0, k1, k), r = r1 - w * Math.sin(Math.min(1, k * 1.08) * Math.PI / 2) ** 2; g.lineTo(Math.cos(q) * r, Math.sin(q) * r) } g.fill() };
-  g.save(); g.globalAlpha *= al; g.fillStyle = c; arc(R, R, 0, 1, W); g.globalAlpha *= .75; arc(R - W * .62, R - W * .62, .16, .82, W * .24); g.fillStyle = '#ffffff'; arc(R, R, .42, 1, W * .3); g.restore();
+  const n = 30, d = a1 - a0, arc = (r1, k0, k1, w) => { g.beginPath(); for (let i = 0; i <= n; i++) { const k = i / n, q = a0 + d * lerp(k0, k1, k); g.lineTo(Math.cos(q) * r1, Math.sin(q) * r1) } for (let i = n; i >= 0; i--) { const k = i / n, q = a0 + d * lerp(k0, k1, k), r = r1 - w * Math.sin(Math.min(1, k * 1.08) * Math.PI / 2) ** 2; g.lineTo(Math.cos(q) * r, Math.sin(q) * r) } g.fill() };
+  g.save(); const A = g.globalAlpha * al; g.globalAlpha = A * .9; g.fillStyle = blend(c, '#3a2a6a', .16); arc(R - W * .7, .3, .86, W * .4); g.fillStyle = c; arc(R, 0, 1, W); g.fillStyle = '#ffffff'; arc(R, .34, 1, W * .42); g.globalAlpha = A * .75; g.fillStyle = c; arc(R + 4.2, .5, .94, 1.9); g.restore();
 }
 // one layer, cut down to the part that has something on it
 function layerS(fn, k) {
@@ -203,7 +203,7 @@ const plainS = (g, l) => l && g.drawImage(l.c, l.x, l.y, l.w, l.h);
 // s: how hard the hair is blown to one side (-1 back, 1 forward), b: how much it bounces up
 function drawUpper(g, L, res, s = 0, b = 0) { const Y = layersOf(L, res); plainS(g, Y[0]); hairS(g, Y[1], s, b, Y.up); plainS(g, Y[2]); hairS(g, Y[3], s, b, Y.up); plainS(g, Y[4]) }
 function drawFolk(g, L, x, y, a, t, o = {}) {
-  const res = o.res || 4, sh = byId('shirt', L.shirt), skin = SKINS[L.skin], rolling = o.roll > 0 && !o.out, f0 = o.fc || (Math.cos(a) < 0 ? -1 : 1), mel = (o.gun === -1 || o.gun === undefined) && !o.emote && !o.drink && !(o.slip > 0) && !o.out, hitK = mel && !rolling && o.swing > 0 ? 1 - o.swing : -1, spinK = hitK >= 0 && o.sw?.n === 2 ? swingEase(hitK) : -1, fl = spinK > .22 && spinK < .72 ? -f0 : f0, tum = rolling ? (o.rd || fl) * fl : 1, fk = rolling ? 1 - o.roll : 0, fup = rolling ? Math.max(0, along(ROLL.h, fk) - 27) : 0, em = o.emote ? EPOSE[o.emote](t) : null, lean0 = !em && !o.out && !o.down && !(o.slip > 0) && !o.drink && o.gun !== null && o.gun !== undefined && hitK < 0 ? Math.sin(a) * (Math.sin(a) > 0 ? .42 : .26) * (o.gun === -1 ? .6 : 1) * (rolling ? smooth(clamp((fk - .88) / .12, 0, 1)) : 1) : 0, lx = Math.sin(lean0) * 10, ly = (1 - Math.cos(lean0)) * 10, G = em || rolling ? 0 : o.gait ?? (o.move ? 1 : 0), ph = o.ph ?? t * 13 * (o.rev ? -1 : 1), bob = G * (.4 - Math.cos(ph * 2) * 1.35) + (1 - G) * Math.sin(t * 2.3) * .45, ls = legS(L, res),
+  const res = o.res || 4, sh = byId('shirt', L.shirt), skin = SKINS[L.skin], rolling = o.roll > 0 && !o.out, f0 = o.fc || (Math.cos(a) < 0 ? -1 : 1), mel = (o.gun === -1 || o.gun === undefined) && !o.emote && !o.drink && !(o.slip > 0) && !o.out, hitK = mel && !rolling && o.swing > 0 ? 1 - o.swing : -1, spinK = hitK >= 0 && o.sw?.n === 2 ? swingEase(hitK) : -1, fl = spinK > .22 && spinK < .72 ? -f0 : f0, tum = rolling ? (o.rd || fl) * fl : 1, fk = rolling ? 1 - o.roll : 0, fup = rolling ? Math.max(0, along(ROLL.h, fk) - 27) : 0, em = o.emote ? EPOSE[o.emote](t) : null, lean0 = !em && !o.out && !o.down && !(o.slip > 0) && !o.drink && o.gun !== null && o.gun !== undefined && hitK < 0 ? Math.sin(a) * (Math.sin(a) > 0 ? .42 : .26) * (o.gun === -1 ? .6 : 1) * (rolling ? smooth(clamp((fk - .88) / .12, 0, 1)) : 1) : hitK >= 0 && o.sw && o.sw.n < 2 ? Math.sin(clamp(hitK * 1.35, 0, 1) * Math.PI) * (o.sw.n ? -.12 : .17) : 0, lx = Math.sin(lean0) * 10, ly = (1 - Math.cos(lean0)) * 10, G = em || rolling ? 0 : o.gait ?? (o.move ? 1 : 0), ph = o.ph ?? t * 13 * (o.rev ? -1 : 1), bob = G * (.4 - Math.cos(ph * 2) * 1.35) + (1 - G) * Math.sin(t * 2.3) * .45, ls = legS(L, res),
     air = o.emote === 'float' ? 1 : o.emote === 'hang' ? .4 : 0, hairX = air * Math.sin(t * 17) * .4 + (1 - G) * .14 * Math.sin(t * 1.7 + L.skin) + G * (o.rev ? .55 : -.6) + G * .5 * Math.sin(ph * 2 - .8) + G * .3 * Math.sin(ph - .5) + (o.turn < 1 ? Math.sin(o.turn * Math.PI) * 1.5 : 0) - (rolling ? 1.5 * tum * Math.sin(fk * Math.PI) : 0), hairY = air * (.42 + Math.sin(t * 23) * .06) + G * Math.cos(ph * 2 - .9) * .09 + (rolling ? Math.sin(fk * TAU) * .12 : 0);
   g.save(); g.translate(x, y); if (!o.noShadow && save.gfx.shadow) { g.fillStyle = '#1b1a2e55'; g.beginPath(); g.ellipse(1, .4, (12 - bob * .5) * (1 - fup / 85), (4 - bob * .16) * (1 - fup / 85), 0, 0, TAU); g.fill() }
   if (o.creep && !rolling) g.scale(1.03, .93);
@@ -217,8 +217,8 @@ function drawFolk(g, L, x, y, a, t, o = {}) {
     const A = q => along(tipT[q], tipK), sq = A('sq'), wv = Math.sin(t * 26) * (tipT === FALLB && tipK < .24 ? 3 : 0), leg = (x, q, w) => drawLeg(g, ls, res, L, x, -12.4, A(q), A(q) - A(w)), nx = A('nx'), ny = A('ny') + wv, fx = A('fx'), fy = A('fy') - wv; g.scale(fl, 1);
     if (!o.noShadow && save.gfx.shadow) { const k = Math.abs(Math.sin(A('a') * Math.PI / 180)); g.fillStyle = '#1b1a2e3c'; g.beginPath(); g.ellipse(-k * 3, .6, 11 + k * 15, 4 + k * .7, 0, 0, TAU); g.fill() }
     g.save(); g.translate(0, -A('h')); g.rotate(A('a') * Math.PI / 180); g.scale(1 - sq * .8, 1 + sq * .5); g.translate(0, 27);
-    if (o.gun !== null && o.gun !== undefined && o.gun > -2 && !o.out) { g.save(); g.translate(nx, ny); g.rotate(tipT === FALLB ? lerp(.1, -1.75, smooth(clamp(Math.min(tipK * 9, (1 - tipK) * 7), 0, 1))) : lerp(.1, -1.35, smooth(clamp(tipK * 1.6, 0, 1)))); const z = o.gun < 0 ? HELD[-1] || .86 : heldSize(o.gun); g.scale(z, z); drawGun(g, o.gun, o.tier || 0, t, 0, o.gun < 0 ? L.melee : o.wrap); g.restore() }
-    leg(3.4, 'lf', 'kf'); limb(5, -27.8, fx, fy, true, -.1); hand(fx, fy, 2.8, true); leg(-3.4, 'ln', 'kn'); drawUpper(g, L, res, clamp((1 - tipK) * 1.6, 0, 1) * Math.sin(tipK * 14) * .9, clamp(1 - tipK * 2, 0, 1) * .16); if (o.pads) g.drawImage(vestS(o.pads), -18, -42, 36, 36);
+    if (o.gun !== null && o.gun !== undefined && o.gun > -2 && !o.out) { g.save(); g.translate(nx, ny); g.rotate(tipT === FALLB ? lerp(.1, -1.75, smooth(clamp(Math.min(tipK * 9, (1 - tipK) * 7), 0, 1))) : lerp(.1, -1.35, smooth(clamp(tipK * 1.6, 0, 1)))); const z = heldSize(o.gun); g.scale(z, z); drawGun(g, o.gun, o.tier || 0, t, 0, o.gun < 0 ? L.melee : o.wrap); g.restore() }
+    leg(3.4, 'lf', 'kf'); limb(5, -27.8, fx, fy, true, -.1); hand(fx, fy, 2.8, true); leg(-3.4, 'ln', 'kn'); drawUpper(g, L, res, clamp((1 - tipK) * 1.6, 0, 1) * Math.sin(tipK * 14) * .9, clamp(1 - tipK * 2, 0, 1) * .16); if (o.pads) vestOn(g, L, o.pads);
     limb(-4.4, -27.8, nx, ny, false, ny < -30 ? .05 : -.1); hand(nx, ny, 3); if (o.flash > 0) { g.globalAlpha *= .5; E(g, 0, -24, 14, 20, '#fff'); g.globalAlpha /= .5 } g.restore();
     // seeing stars
     if (tipT === FALLB && !o.out && tipK > .28 && tipK < .8) { const u = Math.min(1, (tipK - .28) * 9, (.8 - tipK) * 9); for (let i = 0; i < 4; i++) { const q = t * 5.2 + i * TAU / 4; g.globalAlpha = u * (Math.sin(q) < 0 ? .55 : 1); spark(g, -25 + Math.cos(q) * 15, -28 + Math.sin(q) * 4.6, 5.4, i % 2 ? '#fff6c8' : '#ffd23f') } g.globalAlpha = 1 } g.restore(); return
@@ -229,7 +229,7 @@ function drawFolk(g, L, x, y, a, t, o = {}) {
     if (!o.noShadow && save.gfx.shadow) { g.fillStyle = '#1b1a2e3c'; g.beginPath(); g.ellipse(-3, .6, 27, 4.6, 0, 0, TAU); g.fill() }
     const hx = -13 + c * 1.2, hy = -5.6, nk = [hx + Math.sin(th) * 20.6, hy - Math.cos(th) * 20.6 - lift], arm = (s, far) => { const q = mv ? s : .35, x = nk[0] + 11 + q * 7.5, y = -1.8 - (mv ? Math.max(0, far ? -c2 : c2) * 5 : 0); limb(nk[0] + (far ? 3 : -1.5), nk[1] + 4, x, y, far, far ? -.22 : .2); hand(x, y, far ? 2.7 : 3, far) };
     drawLeg(g, ls, res, L, hx + 1.4, hy - .6, -1.36 - c * .3, -1.56 - Math.max(0, c) * .5); arm(-c, true);
-    g.save(); g.translate(hx, hy - lift * .3); g.rotate(th); g.translate(0, 12.4); cutS(g, L, res, -36, 99); if (o.pads) g.drawImage(vestS(o.pads), -18, -42, 36, 36); g.restore();
+    g.save(); g.translate(hx, hy - lift * .3); g.rotate(th); g.translate(0, 12.4); cutS(g, L, res, -36, 99); if (o.pads) vestOn(g, L, o.pads); g.restore();
     drawLeg(g, ls, res, L, hx - .6, hy + .6, -1.36 + c * .3, -1.56 - Math.max(0, -c) * .5);
     g.save(); g.translate(nk[0] + 1, nk[1] + .6); g.rotate(.16 + c * .05 - br * .03); g.translate(-1, 32.4); cutS(g, L, res, UY, -30.6); g.restore(); arm(c, false); g.restore(); return;
   }
@@ -237,12 +237,12 @@ function drawFolk(g, L, x, y, a, t, o = {}) {
   // Everyone is turned the way they face: the near arm hangs from the back shoulder in front of the shirt, the far arm shows past the chest behind it.
   const free = near => { const s = Math.sin(ph) * (near ? -1 : 1) * G, p = near ? em?.l || [-3.4 + s * 7.4, -14.4 - Math.abs(s) * 2.4 - Math.max(0, s) * 2.6] : em?.r || [9.6 + s * 6.4, -15.4 - Math.abs(s) * 2 - Math.max(0, s) * 2.6], b = em?.bend ? 0 : bob, x0 = near ? -6 : 6.4, up = p[1] < -30; if (em?.bend) { const ex = near ? -13 : 13.6; limb(x0, -27.4, ex, -27.6, !near, 0); limb(ex, -27.6, p[0], p[1], !near, 0) } else limb(x0, -27.8 - b, p[0], p[1] - b, !near, up ? .05 : near ? -.1 - G * .16 : -.14 - G * .1); hand(p[0], p[1] - b, near ? 3 : 2.8, !near) }, busy2 = o.slip > 0 || o.out, armed = !busy2 && !em && o.gun !== null;
   const strike = (low = 0) => {
-    const m = meleeOf(L.melee), eq = swapDip(o.eq), sz = HELD[-1] || .86, aim = Math.atan2(Math.sin(a), Math.cos(a) * f0), lean = Math.sin(ph) * G; g.save(); g.scale(f0, 1);
+    const m = meleeOf(L.melee), eq = swapDip(o.eq), sz = MELSZ, aim = Math.atan2(Math.sin(a), Math.cos(a) * f0), lean = Math.sin(ph) * G; g.save(); g.scale(f0, 1);
     if (hitK < 0 || !o.sw) { // carried
       const hx = 9.4 + lean * 1.6 + lx * .8 + low * 3 - eq * 7, hy = -17.4 - bob * .8 + Math.abs(lean) * .8 + ly + low * .6 + eq * 2.4, up = -1.12 + eq * 2.5 + low * 1.86 + clamp(aim, -1, 1) * .12 * (1 - low) + lean * .1 + Math.sin(t * 2.3) * .025 * (1 - G); g.save(); g.translate(hx, hy); g.rotate(up); g.scale(sz, sz); drawGun(g, -1, 0, t, 0, L.melee); g.restore(); limb(-4.4 + lx * 1.4, -27.8 - bob + ly, hx, hy, false, -.16); hand(hx, hy, 3); g.restore(); return }
     const [a0, a1] = swingArc(o.sw, aim), e = swingEase(hitK), q = lerp(a0, a1, e), big = o.sw.n === 2, reach = big ? 15 : 13, py = -23 - bob, hx = Math.cos(q) * reach + 1, hy = Math.sin(q) * reach + py, fade = hitK < .5 ? 1 : Math.max(0, 1 - (hitK - .5) / .46);
-    if (e > .05) { g.save(); g.translate(1, py); crescent(g, a0 + (a1 - a0) * (big ? .12 : 0) * e, q, big ? 60 : 50, big ? 17 : 14, m.glow ? mx(m.glow, .45) : '#fff4dc', fade * .88); g.restore() }
-    g.save(); g.translate(hx, hy); g.rotate(q); if (Math.cos(q) < 0) g.scale(1, -1); g.scale(sz, sz); drawGun(g, -1, 0, t, 0, L.melee); g.restore(); limb(fl === f0 ? -4.4 : 3, -27.8 - bob, hx, hy, false, 0); hand(hx, hy, 3); g.restore();
+    if (e > .05) { g.save(); g.translate(1, py); crescent(g, lerp(a0, a1, Math.max(big ? .12 * e : 0, swingEase(Math.max(0, hitK - .27)) * .84)), q, big ? 64 : 55, big ? 22 : 18, melFx(L.melee)[0], fade * .92); g.restore() }
+    g.save(); g.translate(hx, hy); g.rotate(q); if (Math.cos(q) < 0) g.scale(1, -1); g.scale(sz, sz); drawGun(g, -1, 0, t, 0, L.melee); g.restore(); limb(fl === f0 ? -4.4 + lx * 1.5 : 3, -27.8 - bob + ly, hx, hy, false, 0); hand(hx, hy, 3); g.restore();
   };
   const arms = (fl0 = fl, aim0 = a) => {
     if (busy2) return; if (!armed) { free(true); return } g.save(); g.translate(G * 1.4 * fl0 + lx * fl0, ly - 21 - bob * .82 + Math.sin(ph * 2 + .9) * .35 * G);
@@ -259,7 +259,7 @@ function drawFolk(g, L, x, y, a, t, o = {}) {
     g.save(); g.scale(fl, 1); g.translate(0, -up); g.rotate(turn); g.scale(1 + sq * .8, 1 - sq); g.translate(0, 27);
     const hip = -12.4, lean9 = () => { if (lean0) { g.translate(0, -12); g.rotate(lean0); g.translate(0, 12) } };
     drawLeg(g, ls, res, L, 3.4, hip, gl * .34, -gl * .2); if (far) limb(5, -27.8, lerp(9.6, 12, low), lerp(-15.4, -17, low), true, -.12);
-    drawLeg(g, ls, res, L, -3.4, hip, -gl * .1, -gl * .5); g.save(); lean9(); drawUpper(g, L, res, hairX, hairY); if (o.pads) g.drawImage(vestS(o.pads), -18, -42, 36, 36); g.restore();
+    drawLeg(g, ls, res, L, -3.4, hip, -gl * .1, -gl * .5); g.save(); lean9(); drawUpper(g, L, res, hairX, hairY); if (o.pads) vestOn(g, L, o.pads); g.restore();
     if (mel) { g.save(); g.scale(fl * f0, 1); strike(low); g.restore() } else if (o.gun !== null) { g.save(); arms(1, aim); g.restore() } else limb(-4.4, -27.8, -3.4, -14.4, false, -.1), hand(-3.4, -14.4, 3);
     if (o.flash > 0) { g.globalAlpha *= .5; E(g, 0, -24, 14, 20, '#fff'); g.globalAlpha /= .5 } g.restore(); g.restore(); return;
   }
@@ -269,7 +269,7 @@ function drawFolk(g, L, x, y, a, t, o = {}) {
   // each foot pushes back along the ground, then lifts and swings through; the knee follows from where the foot is
   const lg = em?.legs || 0, step1 = (hx, u, r) => { if (!G) { const k = hx < 0 ? -1 : 1; g.save(); g.translate(hx * .78, -12.4); g.scale(k, 1); g.rotate(r * k); g.transform(1, 0, .24, 1, 0, 0); g.drawImage(ls, -9, -6, 24, 24); g.restore(); return } const fx = Math.cos(u) * 7.6 * G, lift = Math.max(0, -Math.sin(u)) ** 1.2 * 6.2 * G, hy = 12.4 + bob * .8, ty = hy - lift, d = Math.min(12.36, Math.hypot(fx, ty)), b = Math.atan2(fx, ty), k = Math.acos(clamp(d / 12.4, 0, 1)); drawLeg(g, ls, res, L, hx, -hy, b + k, b - k) };
   step1(3.6 - G * 1.3, ph + Math.PI, lg); step1(-3.6 + G * 1.9, ph, -lg);
-  if (G) { g.translate(0, -12); g.rotate((.075 + Math.sin(ph * 2 + .6) * .018) * G * (o.rev ? -.35 : 1)); g.scale(1 - Math.cos(ph * 2) * -.012 * G, 1 + Math.cos(ph * 2 + .5) * -.016 * G); g.translate(0, 12) } if (lean0) { g.translate(0, -12); g.rotate(lean0); g.translate(0, 12) } g.translate(0, -bob); drawUpper(g, L, res, hairX, hairY); g.translate(0, bob); if (o.pads) g.drawImage(vestS(o.pads), -18, -42 - bob, 36, 36);
+  if (G) { g.translate(0, -12); g.rotate((.075 + Math.sin(ph * 2 + .6) * .018) * G * (o.rev ? -.35 : 1)); g.scale(1 - Math.cos(ph * 2) * -.012 * G, 1 + Math.cos(ph * 2 + .5) * -.016 * G); g.translate(0, 12) } if (lean0) { g.translate(0, -12); g.rotate(lean0); g.translate(0, 12) } g.translate(0, -bob); drawUpper(g, L, res, hairX, hairY); g.translate(0, bob); if (o.pads) vestOn(g, L, o.pads, -bob);
   if ((o.out || (t * .31 + L.skin * .13) % 1 > .97) && !byId('glasses', L.glasses).t) { g.save(); g.translate(0, -bob); headed(g, () => { const ht = byId('hat', L.hat).t, ey = eyesIn(COVER[ht] || 0, ht); for (const q of ey) { E(g, q, EYEY, 3.6, 4.7, skin); line(g, '#1a1216', 1.5, [q - 2.1, EYEY + .4], [q, EYEY + 1.3], [q + 2.1, EYEY + .4]) } }); g.restore() }
   if (o.flash > 0) { g.globalAlpha *= .6; E(g, 0, -30, 13, 28, '#fff') } if (!armed) arms(); g.restore(); if (armed) arms(); g.restore();
 }
