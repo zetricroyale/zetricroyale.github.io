@@ -7,7 +7,7 @@ const BRKP = {
   car: ['car', 150], bus: ['car', 260, '#f2b632'], fireeng: ['car', 260, '#d9483f'], truck: ['car', 240, '#f2f0ea'], tractor: ['car', 180, '#4a9a52'], pump: ['car', 90, '#d9483f']
 }, BRKF = { table: ['wood', 45, '#b98a5a'], shelf: ['goods', 55, '#a5754a', .3], bed: ['cloth', 50, '#e8e2d4'], sofa: ['cloth', 60, '#d9605a'], bunk: ['metal', 70, '#8f9aa5'], planter: ['pot', 35, '#c9704a'], seat: ['cloth', 60, '#c9484a'] };
 function specOf(o) {
-  if (o.bk !== undefined) return o.bk; let s = o.k === 'prop' ? BRKP[o.p] : o.k === 'furn' ? BRKF[o.f] : o.k === 'tree' ? ['tree', 110, ['#578a38', '#6fa03f', '#b3b13a', '#6fa03f'][o.v] || '#6fa03f'] : o.k === 'rock' ? ['stone', 150, '#9ba0a3'] : o.k === 'stall' ? ['stall', 110, '#fbf7ee', .7] : null;
+  if (o.bk !== undefined) return o.bk; let s = o.k === 'prop' ? BRKP[o.p] : o.k === 'furn' ? BRKF[o.f] : o.k === 'tree' ? ['tree', 110, ['#578a38', '#6fa03f', '#b3b13a', '#6fa03f'][o.v] || TREEC[o.v] || '#6fa03f'] : o.k === 'rock' ? ['stone', 150, (ROCKC[o.l] || ['#9ba0a3'])[0]] : o.k === 'stall' ? ['stall', 110, '#fbf7ee', .7] : null;
   if (s && o.k === 'furn') { const t = FURN_AS[o.house.t] || o.house.t; if (t === 'barn' && o.f === 'bed') s = ['straw', 45, '#e0b84a', .2]; if (['diner', 'police', 'school', 'gym', 'library', 'mart'].includes(t) && o.f === 'bed') s = ['wood', 50, '#8f9aa5', .15]; if (t === 'garage' && o.f === 'bed') s = ['metal', 70, '#d9483f', .4]; if (['hospital', 'mart', 'diner', 'fish'].includes(t) && o.f === 'shelf') s = ['cans', 55, '#e8eef0', .6] }
   return o.bk = s ? { m: s[0], hp: s[1], c: s[2] || (o.p === 'car' ? CARS[o.v * 6 | 0] : '#c3c9ce'), loot: s[3] || 0 } : null;
 }

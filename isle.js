@@ -29,7 +29,7 @@ function isleHear(peers) {
 const isleSay = () => { const m = pre.all[0]; return en(m.x + 800, 1600, 2) + en(m.y + 600, 1200, 2) + ea(m.a, 1) + c1(m.boost ? 1 : 0) + c1((pre.rc || 0) % 90) + ea(Math.atan2(m.ry || 0, m.rx || 0), 1) + c1((pre.sc || 0) % 90) };
 function isleHeed(p, o, name) {
   const q = pre, now = performance.now(); p.name = name; p.pal = !!window.FR?.is?.(p.uid); p.ready = !!o.r; p.away = !!o.aw; if (o.lk !== p.lk) { p.lk = o.lk; p.look = unslim(o.lk) } const em = EMOTES.some(e => e.id === o.em) ? o.em : null; if (em !== p.emote) { p.emote = em; p.et = q.time }
-  if (Array.isArray(o.bl) && o.bl.length === 5 && o.bl.every(Number.isFinite) && o.bl[0] > (q.bk || 0) && o.bl[0] < 1e6) { q.bk = o.bl[0]; Object.assign(q.ball, { x: clamp(o.bl[1], -690, 690), y: clamp(o.bl[2], -420, 420), vx: clamp(o.bl[3], -700, 700), vy: clamp(o.bl[4], -700, 700) }) }
+  if (Array.isArray(o.bl) && o.bl.length === 5 && o.bl.every(Number.isFinite) && o.bl[0] > (q.bk || 0) && o.bl[0] < 1e6) { q.bk = o.bl[0]; Object.assign(q.ball, { x: clamp(o.bl[1], -ISL.a, ISL.a), y: clamp(o.bl[2], -ISL.b, ISL.b), vx: clamp(o.bl[3], -700, 700), vy: clamp(o.bl[4], -700, 700) }) }
   const s = o.q; if (typeof s !== 'string' || s.length !== 9 || s === p.s) return; p.s = s; const x = de(s.slice(0, 2), 1600) - 800, y = de(s.slice(2, 4), 1200) - 600, a = de(s[4], TAU), rc = d1(s[6]), ra = de(s[7], TAU), sc = d1(s[8]); if (!p.q.length) { p.x = x; p.y = y; p.a = a } p.q.push({ t: now, x, y, a }); if (p.q.length > 10) p.q.shift();
   if (p.rc !== undefined && rc !== p.rc) { flipOff(p, Math.cos(ra), Math.sin(ra), s[5] === c1(1)); snd('roll', .3) } p.rc = rc; if (p.sc !== undefined && sc !== p.sc) { p.a = a; swingOn(p, .25) } p.sc = sc
 }

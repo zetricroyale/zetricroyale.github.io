@@ -36,7 +36,7 @@ function newMatch() {
   alive = COUNT; stage = 0; shrinking = false; zone = PMQ.go && !PMQ.pub ? pmZone() : { x: S / 2, y: S / 2, r: S * .74 }; zt = STAGES[0][0]; next = pickNext(); view.x = me.x; view.y = me.y; view.sc = 1; touch.creep = false;
   state = 'play'; $('menu').hidden = $('end').hidden = $('pre').hidden = true; $('leave').hidden = true; $('hud').hidden = false; startFlight(); warmFolk(P);
 }
-function pickNext() { const r = stage >= 5 ? 0 : zone.r * [.52, .58, .56, .54, .5][stage], d = Math.max(0, zone.r - r) * .55, a = rnd(0, TAU), k = Math.sqrt(Math.random()) * d; return { x: clamp(zone.x + Math.cos(a) * k, 300, S - 300), y: clamp(zone.y + Math.sin(a) * k, 300, S - 300), r } }
+function pickNext() { const r = stage >= 5 ? 0 : zone.r * [.52, .58, .56, .54, .5][stage], d = Math.max(0, zone.r - r) * .55; let b = null, bs = -1e9; for (let i = 0; i < 40; i++) { const a = rnd(0, TAU), k = Math.sqrt(Math.random()) * d, x = clamp(zone.x + Math.cos(a) * k, 300, S - 300), y = clamp(zone.y + Math.sin(a) * k, 300, S - 300), q = Math.min(0, coastD(x, y) - Math.min(900, 160 + r * .6)) - (stage >= 3 && canalD(x, y) < 110 ? 200 : 0); if (q > bs) { bs = q; b = { x, y, r } } if (q === 0) break } return b }
 function say(s, t = 3) { note = { s, t } }
 
 // ---------- actions ----------
@@ -200,7 +200,7 @@ function roamOf(p) {
   const out = p.rsh && Math.hypot(p.x - next.x, p.y - next.y) > next.r * .85, free = !p.rsh; let b = null, bs = -1e9;
   for (let i = 0; i < 9; i++) {
     const a = out ? Math.atan2(p.y - next.y, p.x - next.x) + rnd(-.7, .7) : rnd(0, TAU), k = Math.sqrt(Math.random()); let x = out ? next.x + Math.cos(a) * (.3 + k * .5) * next.r : p.x + Math.cos(a) * (150 + k * 380), y = out ? next.y + Math.sin(a) * (.3 + k * .5) * next.r : p.y + Math.sin(a) * (150 + k * 380); const d = Math.hypot(x - next.x, y - next.y), m = next.r * .84; if (d > m && !free) { x = next.x + (x - next.x) / d * m; y = next.y + (y - next.y) / d * m }
-    x = clamp(x, 80, S - 80); y = clamp(y, 80, S - 80); let s = 1600; for (const o of P) if (o !== p && !o.out && !ally(o, p)) { s = Math.min(s, Math.hypot(o.x - x, o.y - y)); if (o.roam && o.bot) s = Math.min(s, Math.hypot(o.roam.x - x, o.roam.y - y)) } s -= Math.hypot(x - p.x, y - p.y) * .3; if (s > bs) { bs = s; b = [x, y] }
+    ({ x, y } = toLand(x, y, 110)); let s = 1600; for (const o of P) if (o !== p && !o.out && !ally(o, p)) { s = Math.min(s, Math.hypot(o.x - x, o.y - y)); if (o.roam && o.bot) s = Math.min(s, Math.hypot(o.roam.x - x, o.roam.y - y)) } s -= Math.hypot(x - p.x, y - p.y) * .3; if (s > bs) { bs = s; b = [x, y] }
   }
   return openSpot(b[0], b[1], 60);
 }
@@ -306,9 +306,9 @@ function render(dt) {
   if (eye) { const k = 1 - Math.exp(-(eye.fly ? 10 : 16) * dt); view.x = lerp(view.x, eye.x, k); view.y = lerp(view.y, eye.y - 10, k) } else { const t = performance.now() / 1000; view.x = WX(2200) + Math.cos(t * .05) * 420; view.y = WY(2060) + Math.sin(t * .07) * 260 }
   const t = eye ? time : performance.now() / 1000, X0 = view.x - w / 2 / z, Y0 = view.y - h / 2 / z, X1 = X0 + w / z, Y1 = Y0 + h / z, on = (x, y, m = 80) => x > X0 - m && x < X1 + m && y > Y0 - m && y < Y1 + m + 60, sx = rnd(-shake, shake) * .5, sy = rnd(-shake, shake) * .5;
   const base = c => c.setTransform(dpr * z, 0, 0, dpr * z, (w / 2 - (view.x + sx) * z) * dpr, (h / 2 - (view.y + sy) * z) * dpr);
-  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#4fb0d6'; g.fillRect(0, 0, cv.width, cv.height); base(g); if (X0 < 0 || Y0 < 0 || X1 > S || Y1 > S) { shoreline(g, t, X0, Y0, X1, Y1); if (Y1 > S) offshore(g, t, X0, Y0, X1, Y1) }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = SEA; g.fillRect(0, 0, cv.width, cv.height); base(g);
   for (let i = Math.max(0, X0 / CH | 0); i <= Math.min(CN - 1, X1 / CH | 0); i++) for (let j = Math.max(0, Y0 / CH | 0); j <= Math.min(CN - 1, Y1 / CH | 0); j++) g.drawImage(groundChunk(i, j), i * CH, j * CH, CH + .6, CH + .6);
-  if (fxOn('water')) waterLight(g, t, X0, Y0, X1, Y1);
+  seaFx(g, t, X0, Y0, X1, Y1); offshore(g, t, X0, Y0, X1, Y1); if (fxOn('water')) waterLight(g, t, X0, Y0, X1, Y1);
   for (const m of marbles) if (on(m.x, m.y)) drawPeel(g, m, t);
   for (const b of bangs) blastRing(g, b.tx, b.ty, b.gas ? GASR : BANGR, t, clamp(b.t * 7, 0, 1), b.o !== me && ally(b.o, me)); if (eye === me && me && !me.fly && !me.out && me.slot === 3 && !me.drink && !me.cart && !me.down && !invOn && (me.th || me.cd <= 0) && (!touch.on || padOn || touch.arm)) aimThrow(g, me, t); for (const c of clouds) if (on(c.x, c.y, GASR + 60)) gasFloor(g, c, t);
   for (const f of fx) if (f.k === 'scorch') drawScorch(g, f);
@@ -322,7 +322,8 @@ function render(dt) {
   }
   for (const p of props) if (on(p.x, p.y, 110)) { if (p.k === 'lily' || p.k === 'boat') drawProp(g, p, t); else list.push([p.k === 'door' ? p.y + .5 : p.k === 'rub' ? p.y - 26 : p.y, () => p.k === 'rub' ? drawRubble(g, p) : p.k === 'grave' ? drawGrave(g, p, t) : drawProp(g, p, t)]) }
   for (const b of bushes) if (on(b.x, b.y)) { const inn = eye && !eye.fly && dist(b, eye) < b.r + 4; b.al = lerp(b.al ?? 1, inn ? .5 : 1, .2); list.push([b.y + 16, () => { const s = bushSprite(b.v), q = b.r / 42; g.globalAlpha = b.al; g.save(); g.translate(b.x, b.y); g.transform(1, 0, Math.sin(t * 1.7 + b.x) * (inn ? .06 : .02), 1, 0, 0); g.drawImage(s, -60 * q, -58 * q, 120 * q, 90 * q); g.restore(); g.globalAlpha = 1 }]) }
-  for (const o of HOUSES) { const inside = eye && !eye.fly && eye.x > o.x - 6 && eye.x < o.x + o.w + 6 && eye.y > o.y - 6 && eye.y < o.y + o.h + 14; o.fade = lerp(o.fade, inside ? 0 : peek?.h === o ? peek.k : 1, 1 - Math.exp(-9 * dt)); if (o.fade > .02 && o.x < X1 + 60 && o.x + o.w > X0 - 60 && o.y < Y1 + 120 && o.y + o.h > Y0 - 20) { roofs.push(o); list.push([o.y + o.h + .2, () => drawRoof(g, o, t)]) } }
+  for (const o of HOUSES) { const inside = eye && !eye.fly && eye.x > o.x - 6 && eye.x < o.x + o.w + 6 && eye.y > o.y - 6 && eye.y < o.y + o.h + 14; o.fade = lerp(o.fade, inside ? 0 : peek?.h === o ? peek.k : 1, 1 - Math.exp(-9 * dt)); if (o.fade > .02 && o.x < X1 + 60 && o.x + o.w > X0 - 60 && o.y < Y1 + 120 + (styleOf(o).up || 0) && o.y + o.h > Y0 - 20) { roofs.push(o); list.push([o.y + o.h + .2, () => drawRoof(g, o, t)]) } }
+  marksIn(list, g, X0, Y0, X1, Y1, t, eye);
   const lit = l => zone && state !== 'menu' && Math.hypot(l.x - zone.x, l.y - zone.y) > zone.r; for (const l of lamps) if (on(l.x, l.y)) list.push([l.y, () => drawLamp(g, l, lit(l), t)]); for (const o of pots) if (on(o.x, o.y)) list.push([o.y, () => drawPot(g, o, t)]); for (const c of carts) if (on(c.x, c.y) && !c.rider && vis(c)) list.push([c.y, () => drawCart(g, c, t)]);
   for (const c of clouds) if (on(c.x, c.y, GASR + 90)) gasBands(c, t, (y, f) => list.push([y, () => f(g)]));
   const shown = []; if (state !== 'menu') for (const p of P) {

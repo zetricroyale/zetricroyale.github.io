@@ -1,6 +1,6 @@
 // The town map is a real picture of the town: same ground, roofs, trees and cars, drawn small. Names and badges go on top.
 let bigMap;
-const MAPK = CKS === 1 ? .2 : .34;
+const MAPK = CKS === 1 ? .17 : .285;
 const BADGE = { hospital: ['#2f98a2', 'H'], bank: ['#4f7a4a', '$'], school: ['#2f4f7f', 'S'], police: ['#2f55a0', 'P'], fire: ['#c93f35', 'F'], mart: ['#3a9160', 'M'], garage: ['#d9732c', 'G'], cinema: ['#7a4a68', 'C'], hall: ['#4a5f80', 'T'], motel: ['#dc5a66', 'Z'], library: ['#6b4f8f', 'L'], station: ['#7a5a9a', 'R'], terminal: ['#3f7fb0', 'A'], hq: ['#5f6b45', 'B'], jail: ['#59616c', 'J'], mall: ['#b04a86', 'M'], circus: ['#d9405a', 'C'], factory: ['#d9483f', 'F'], port: ['#2f7f8f', 'P'] };
 let mapBase = null; const mapHas = new Set();
 function mapGround(i, j, c) { if (!mapBase) { mapBase = document.createElement('canvas'); mapBase.width = mapBase.height = Math.round(S * MAPK) } const k = i + '_' + j; if (mapHas.has(k)) return; mapHas.add(k); const g = mapBase.getContext('2d', { alpha: false }); g.imageSmoothingQuality = 'high'; g.setTransform(MAPK, 0, 0, MAPK, 0, 0); g.drawImage(c, i * CH, j * CH, CH + 1, CH + 1) }
@@ -9,7 +9,7 @@ function townMap() {
   const L = []; for (const o of solids) { if (o.k === 'tree') L.push([o.y, () => { castS(g, o.x + 10, o.y + 5, 48 * o.s, 18 * o.s); g.drawImage(treeSprite(o.v), o.x - 75 * o.s, o.y - 150 * o.s, 150 * o.s, 170 * o.s) }]); else if (['rock', 'fount', 'clock', 'stall', 'junk', 'prop'].includes(o.k)) L.push([o.r ? o.y + o.r * .3 : o.y + o.h, () => drawSolid(g, o, 1)]) }
   for (const p of props) if (['boat', 'arch', 'reeds', 'lily', 'veg', 'cflag', 'ball', 'prop'].includes(p.k)) L.push([p.k === 'boat' || p.k === 'lily' ? -1 : p.y, () => drawProp(g, p, 1)]); for (const b of bushes) L.push([b.y + 16, () => { const q = b.r / 42; g.drawImage(bushSprite(b.v), b.x - 60 * q, b.y - 58 * q, 120 * q, 90 * q) }]);
   for (const h of HOUSES) L.push([h.y + h.h, () => { for (const o of solids) if (o.house === h && !o.inr && (o.k === 'wall' || o.k === 'win') && o.w > o.h && o.y > h.y + h.h / 2) paintWall(g, o); for (const p of props) if (p.k === 'door' && p.h === h && !p.n) { drawProp(g, p, 1) } if (h.t === 'glass') g.globalAlpha = .86; paintRoof(g, h, roofGeo(h), styleOf(h)); g.globalAlpha = 1 }]);
-  L.sort((a, b) => a[0] - b[0]); for (const l of L) l[1](); return c;
+  for (const m of LMS) L.push([m.y, () => drawMark(g, m, 1, 1, 1.25)]); L.sort((a, b) => a[0] - b[0]); for (const l of L) l[1](); return c;
 }
 const badge = (g, x, y, r, c, s) => { E(g, x, y, r + 2.4, r + 2.4, '#ffffff'); E(g, x, y, r, r, c); signFont(g, s, x, y + r * .08, r * 1.3, '#ffffff') };
 const mapName = (g, s, x, y, px) => { g.font = `400 ${px}px 'Lilita One',sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = px * .34; g.strokeStyle = '#1c242de8'; g.strokeText(s, x, y); g.fillStyle = '#ffffff'; g.fillText(s, x, y) };
@@ -30,7 +30,7 @@ function mapMarks(g, k, big) {
 }
 const MW = 440;
 function miniMap(g) {
-  const R = me.fly && !me.out ? 1900 : me.cart ? 860 : 640, H = MW / 2, k = H / R, who1 = me.out && watch ? watch : me, x = me.fly === 2 && fly ? fly.x : who1.x, y = me.fly === 2 && fly ? fly.y : who1.y, ox = H - x * k, oy = H - y * k; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingQuality = 'high'; g.fillStyle = '#3f8bb1'; g.fillRect(0, 0, MW, MW); g.fillStyle = '#d9c496'; g.fillRect(ox - 74 * k, oy - 74 * k, (S + 148) * k, (S + 148) * k); g.translate(ox, oy); g.drawImage(townMap(), 0, 0, S * k, S * k); mapMarks(g, k, false); g.setTransform(1, 0, 0, 1, 0, 0);
+  const R = me.fly && !me.out ? 1900 : me.cart ? 860 : 640, H = MW / 2, k = H / R, who1 = me.out && watch ? watch : me, x = me.fly === 2 && fly ? fly.x : who1.x, y = me.fly === 2 && fly ? fly.y : who1.y, ox = H - x * k, oy = H - y * k; g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingQuality = 'high'; g.fillStyle = SEA; g.fillRect(0, 0, MW, MW); g.translate(ox, oy); g.drawImage(townMap(), 0, 0, S * k, S * k); mapMarks(g, k, false); g.setTransform(1, 0, 0, 1, 0, 0);
   // place names that fall inside the frame, kept fully visible
   const px = me.fly ? 20 : 29, gap = me.fly ? 13 : 0, kept = me.fly ? [] : [[H - 26, H - 24, H + 26, H + 24]]; g.font = `400 ${px}px 'Lilita One',sans-serif`; for (const p of PLACES.slice().sort((a, b) => dist(a, { x, y }) - dist(b, { x, y }))) { const u = p.x * k + ox, v = p.y * k + oy, w = g.measureText(p.n).width / 2 + 9; if (u < (me.fly ? 20 : -60) || u > MW + (me.fly ? -20 : 60) || v < 8 || v > MW - 8) continue; const X = clamp(u, w, MW - w); let Y = clamp(v, 30, MW - 14); const hit = q => kept.some(b => X - w - gap < b[2] && X + w + gap > b[0] && q - px - gap < b[3] && q + 6 + gap > b[1]); if (hit(Y)) { const alt = [Y - 38, Y + 40, Y - 60].find(q => q > 28 && q < MW - 10 && !hit(q)); if (alt === undefined || me.fly) continue; Y = alt } kept.push([X - w, Y - px, X + w, Y + 6]); mapName(g, p.n, X, Y, px) }
   // things outside the frame are pinned to its edge

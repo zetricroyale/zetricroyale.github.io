@@ -42,22 +42,23 @@ function polyDist(p, x, y) {
     m = Math.min(m, Math.hypot(ax + dx * t - x, ay + dy * t - y));
   } return m;
 }
+const NOWIN = new Set(['cinema', 'tomb', 'ruin']);
 function side(h, x, y, len, horiz, which, glass) {
   const T = 14, gaps = h.doors.filter(d => d.s === which).map(d => horiz ? d.x - x : d.y - y), parts = gaps.map(c => [c - 44, c + 44, 'gap']);
   const n = Math.max(2, Math.round(len / 128)), wins = Array.from({ length: n }, (_, i) => len * (i + .5) / n);
-  if (!glass && h.t !== 'cinema') for (const c0 of wins) for (const c of [c0, c0 - 30, c0 + 30]) if (c > 44 && c < len - 44 && parts.every(p => Math.abs(c - (p[0] + p[1]) / 2) > (p[2] === 'gap' ? 86 : 84))) { parts.push([c - 32, c + 32, 'win']); break }
+  if (!glass && !NOWIN.has(h.t)) for (const c0 of wins) for (const c of [c0, c0 - 30, c0 + 30]) if (c > 44 && c < len - 44 && parts.every(p => Math.abs(c - (p[0] + p[1]) / 2) > (p[2] === 'gap' ? 86 : 84))) { parts.push([c - 32, c + 32, 'win']); break }
   parts.sort((a, b) => a[0] - b[0]);
   let at = 0; const put = (a, b, k) => { if (b - a < 2) return; const o = horiz ? { x: x + a, y, w: b - a, h: T } : { x, y: y + a, w: T, h: b - a }; addSolid({ ...o, k, house: h, glass, los: k === 'wall' && !glass, bul: true }) };
   for (const [a, b, k] of parts) { put(at, a, 'wall'); if (k === 'win') put(a, b, 'win'); at = b } put(at, len, 'wall');
 }
 const inBox = (b, x, y, m = 0) => x > b[0] - m && x < b[0] + b[2] + m && y > b[1] - m && y < b[1] + b[3] + m;
-const roadGap = (x, y) => { let m = 1e9; for (const r of ROADS) m = Math.min(m, polyDist(r, x, y)); for (const c of CULS) m = Math.min(m, Math.hypot(x - c[0], y - c[1]) - c[2] + 48); return m };
+const roadGap = (x, y) => { let m = roadD(x, y); for (const c of CULS) m = Math.min(m, Math.hypot(x - c[0], y - c[1]) - c[2] + 48); return m };
 function buildWorld() {
   const R = seeded(7741), rr = (a, b) => a + R() * (b - a);
   solids = []; bushes = []; lamps = []; pots = []; stalls = []; floorDecor = []; hash = Array.from({ length: HN * HN }, () => []);
   // ground: river and pond, streets, everything paved, floors. It never changes, so once is enough
   if (!terrAt0) for (let j = 0; j < TN; j++) for (let i = 0; i < TN; i++) {
-    const x = i * TC + 10, y = j * TC + 10, wet = polyDist(CANAL, x, y) < 88 || PONDS.some(q => ((x - q[0]) / q[2]) ** 2 + ((y - q[1]) / q[3]) ** 2 < 1), rd = roadGap(x, y) < 48; let t = 0;
+    const x = i * TC + 10, y = j * TC + 10, wet = canalD(x, y) < 88 || coastD(x, y) < 0 || PONDS.some(q => ((x - q[0]) / q[2]) ** 2 + ((y - q[1]) / q[3]) ** 2 < 1), rd = roadGap(x, y) < 48; let t = 0;
     if (wet) t = rd ? 5 : 2; else if (rd) t = 1; else if (HARD.some(b => inBox(b, x, y))) t = 3; for (const h of HOUSES) if (x > h.x && x < h.x + h.w && y > h.y && y < h.y + h.h) t = 4; terr[i + j * TN] = t;
   }
   if (!terrAt0) for (const p of PIERS) for (let y = p.y; y < p.y + p.h; y += TC / 2) for (let x = p.x; x < p.x + p.w; x += TC / 2) { const q = (x / TC | 0) + (y / TC | 0) * TN; if (terr[q] === 2) terr[q] = 5 }
@@ -71,12 +72,13 @@ function buildWorld() {
   // scrapyard: outer wall of wrecks with two ways in, rows inside
   [[3520, 3640, 26, 130], [3520, 3880, 26, 390], [3546, 3640, 310, 26], [3980, 3640, 310, 26], [3546, 4244, 744, 26], [4264, 3666, 26, 578], [3640, 3820, 190, 26], [3960, 3820, 200, 26], [3630, 4000, 130, 26], [3900, 4040, 26, 130], [4030, 3990, 130, 26]].map(q => { const g = gr(q); return q[2] > q[3] ? [g[0], g[1], g[2] + 10, 26] : [g[0], g[1], 26, g[3] + 10] }).forEach(([x, y, w, h]) => addSolid({ x, y, w, h, k: 'junk', bul: true, los: true }));
   // street lamps, evenly spaced on alternating pavements, clear of corners and driveways
-  for (const r of ROADS) { const [[ax, ay], [bx, by]] = r, L = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / L, ny = (bx - ax) / L; for (let d = 120, n = 0; d < L - 60; d += 210, n++) { const s = n % 2 ? 1 : -1, x = ax + (bx - ax) * d / L + nx * 57 * s, y = ay + (by - ay) * d / L + ny * 57 * s; if (terrAt(x, y) || roadGap(x, y) < 52 || HARD.some(b => inBox(b, x, y, 16)) || polyDist(CANAL, x, y) < 130) continue; lamps.push({ x, y, ph: R() * 9 }) } }
+  for (const r of ROADS) { const [[ax, ay], [bx, by]] = r, L = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / L, ny = (bx - ax) / L; for (let d = 120, n = 0; d < L - 60; d += 210, n++) { const s = n % 2 ? 1 : -1, x = ax + (bx - ax) * d / L + nx * 57 * s, y = ay + (by - ay) * d / L + ny * 57 * s; if (terrAt(x, y) || roadGap(x, y) < 52 || HARD.some(b => inBox(b, x, y, 16)) || canalD(x, y) < 130 || coastD(x, y) < 40) continue; lamps.push({ x, y, ph: R() * 9 }) } }
   for (const s of SQUARES) for (const [a, b] of [[26, 30], [s.w - 26, 30], [26, s.h - 16], [s.w - 26, s.h - 16]]) lamps.push({ x: s.x + a, y: s.y + b, ph: R() * 9 });
   for (const [x, y] of [[660, 3905], [215, 4076], [2024, 3846], [3556, 536], [1130, 2800], [3480, 4120], [4110, 3110], [880, 5180], [6560, 1420], [6560, 4400], [1300, 6560], [3100, 6560], [4500, 6560], [860, 4860]].map(([x, y]) => spotOf(x, y))) pots.push({ x, y, t: 15, lit: false });
   furnish(R, rr); plant(R, rr); markNav(0, 0, S, S);
 }
 function push(p, r) {
+  shorePush(p);
   for (const o of near(p.x, p.y, r + 2)) {
     if (o.r) { const d = Math.hypot(p.x - o.x, p.y - o.y) || .01, m = r + o.r; if (d < m) { p.x = o.x + (p.x - o.x) / d * m; p.y = o.y + (p.y - o.y) / d * m } }
     else {
@@ -107,7 +109,7 @@ function markNav(x0, y0, x1, y1) {
   for (let j = clamp(y0 / NC | 0, 0, NN - 1); j <= clamp(y1 / NC | 0, 0, NN - 1); j++) for (let i = clamp(x0 / NC | 0, 0, NN - 1); i <= clamp(x1 / NC | 0, 0, NN - 1); i++) {
     const x = i * NC + 20, y = j * NC + 20; let b = 0;
     for (const o of near(x, y, 21)) { const m = !o.r && Math.min(o.w, o.h) < 10 ? 20.5 : 16; const cx = o.r ? 0 : clamp(x, o.x, o.x + o.w), cy = o.r ? 0 : clamp(y, o.y, o.y + o.h); if (o.r ? Math.hypot(x - o.x, y - o.y) < o.r + 16 : Math.hypot(x - cx, y - cy) < m) { b = 1; break } }
-    nav[i + j * NN] = b ? 0 : terrAt(x, y) === 2 ? 2 : 1;
+    nav[i + j * NN] = b ? 0 : terrAt(x, y) === 2 ? coastD(x, y) < -90 ? 0 : 2 : 1;
   }
 }
 function freeCell(x, y) {

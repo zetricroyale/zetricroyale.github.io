@@ -10,7 +10,7 @@ const RULES = { normal: ['Normal', 'All the usual weapons'], bats: ['Melee only'
 function ruled(o) { const r = PMQ.go?.rule, g = o.k === 'gun', a = o.k === 'ammo'; if (r === 'bats' && (g || a || o.k === 'bang' || o.k === 'gas')) return null; if (r === 'snipers') { if (g) return { ...o, w: 4, mag: GUNS[4].mag }; if (a) return { ...o, a: 'heavy', n: 10 } } if (r === 'boom') { if (g) return { ...o, w: 6, mag: GUNS[6].mag }; if (a) return { ...o, a: 'nade', n: 5 }; if (o.k === 'bang' || o.k === 'gas') return { ...o, n: Math.min(6, o.n + 1) } } return r === 'gold' && g ? { ...o, r: 3 } : o }
 { const f = drop; drop = (x, y, o) => { const q = ruled(o); if (q) f(x, y, q); return !!q } }
 // few people play on a smaller piece of town, so they find each other
-function pmZone() { const r = clamp(1500 + P.length * 110, 1700, S * .74), m = Math.min(r * .8, S * .5); return { x: lerp(m, S - m, Math.random()), y: lerp(m, S - m, Math.random()), r } }
+function pmZone() { const r = clamp(1500 + P.length * 110, 1700, S * .74), m = Math.min(r * .8, S * .5); for (let i = 0; i < 60; i++) { const x = lerp(m, S - m, Math.random()), y = lerp(m, S - m, Math.random()); if (coastD(x, y) > Math.min(1100, r * .6)) return { x, y, r } } return { x: S / 2, y: S / 2, r } }
 const idOf = p => p ? P.indexOf(p) : -1, ownerOf = i => i < PMQ.order.length ? i : PMQ.hi, inRoom = () => !!PMQ.room && !PMQ.pub, isMine = p => !p.far;
 
 // ---- the shared start ----
