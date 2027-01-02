@@ -26,7 +26,7 @@ function padSettings(row, lab, H, pick, tog) {
 const RETI = 88, padAim = { x: 90, y: 0, d: 200, al: 0 };
 // things that land where you point: throwables and the grenade launcher. 0 for everything else
 const placedMax = p => { if (!p || state !== 'play') return 0; if (p.slot === 3) return THROW[thrOf(p)] || 0; const u = gunOf(p); return u && GUNS[u.w].boom ? rangeOf(p) : 0 };
-// When the thumb leaves the stick the gun keeps pointing where you aimed: through the whole roll, a moment after landing, and for as long as you keep firing. If you had somebody in your sights it stays on them.
+// When the thumb leaves the stick the gun keeps pointing where you aimed: through the whole roll, a moment after landing, and for as long as you keep firing. There is no aim help on a controller: the gun points exactly where the stick does.
 const aimHeld = (p, t = time) => { const e = t - (p.aimT ?? -9); return e < (p.roll > 0 || t - (p.landT ?? -9) < .6 || touch.fire ? 3.5 : .9) };
 const padView = () => state === 'pre' ? [pre?.all[0], pre?.cam, pre?.z || 1] : [me, view, view.z];
 function padCursor(dt) {
