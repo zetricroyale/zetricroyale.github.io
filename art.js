@@ -8,7 +8,7 @@ const GUNS = [
   { n: 'SMG', a: 'light', d: 19, rate: .1, spd: 1050, spread: .075, pel: 1, rng: 560, mag: 32, rel: .55, len: 33, kick: 2.4, snd: [440, 190, .07, 3000] },
   { n: 'Pump Shotgun', a: 'shell', d: 12, rate: .85, spd: 950, spread: .17, pel: 9, rng: 350, mag: 6, rel: .7, len: 46, kick: 8, snd: [150, 45, .26, 1100] },
   { n: 'Assault Rifle', a: 'medium', d: 26, rate: .16, spd: 1250, spread: .042, pel: 1, rng: 820, mag: 28, rel: .6, len: 46, kick: 3.4, snd: [330, 95, .12, 2000] },
-  { n: 'Sniper Rifle', a: 'heavy', d: 92, rate: 1.2, spd: 2100, spread: .003, pel: 1, rng: 1300, mag: 5, rel: .85, len: 56, kick: 9, snd: [260, 40, .42, 1500] },
+  { n: 'Sniper Rifle', a: 'heavy', d: 92, rate: .76, spd: 2100, spread: .003, pel: 1, rng: 1300, mag: 5, rel: .42, len: 56, kick: 9, snd: [260, 40, .42, 1500] },
   { n: 'Machine Gun', a: 'medium', d: 21, rate: .115, spd: 1200, spread: .075, pel: 1, rng: 780, mag: 70, rel: 1.1, len: 48, kick: 3, slow: .82, snd: [260, 80, .11, 1700] },
   { n: 'Grenade Launcher', a: 'nade', d: 88, rate: 1, spd: 620, spread: .025, pel: 1, rng: 660, mag: 6, rel: 1, len: 36, kick: 8, boom: 105, snd: [190, 60, .2, 700] },
   { n: 'Revolver', a: 'heavy', d: 52, rate: .5, spd: 1350, spread: .02, pel: 1, rng: 760, mag: 6, rel: .6, len: 32, kick: 7, snd: [230, 55, .24, 1700] },

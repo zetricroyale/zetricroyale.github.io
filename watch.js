@@ -14,7 +14,7 @@ const watList = () => { const L = []; for (const p of peersNow()) { const t = wa
 
 // ---- on the page of a player ----
 const itemMsg = it => it.nid + '~' + c1(KINDS.indexOf(it.k)) + en(it.x, S, 3) + en(it.y, S, 3) + en(it.sx, S, 3) + en(it.sy, S, 3) + (it.k === 'gun' ? c1(it.w) + c1(it.r) + c1(it.mag) : it.k === 'ammo' ? c1(AMK.indexOf(it.a)) + en(it.n, 300, 2) : it.k === 'pad' ? c1(it.n) + c1(it.have ?? it.n) + c1(it.hp || 25) : en(it.n, 300, 2));
-const zoneMsg = () => { const r = Math.round; return [zone, next, shrinking ? prev : zone].flatMap(z => [r(z.x), r(z.y), r(z.r)]).concat(stage, shrinking ? 1 : 0, +zt.toFixed(2)) };
+const zoneMsg = () => { const r = Math.round; if (ZW) return zwMsg(); return [zone, next, shrinking ? prev : zone].flatMap(z => [r(z.x), r(z.y), r(z.r)]).concat(stage, shrinking ? 1 : 0, +zt.toFixed(2)) };
 // everything that is different from the start of the match, in one text
 function watSnap() {
   const left = new Set(items.map(i => i.nid)), A = new Set(solids), B2 = new Set(bushes), r = Math.round; let tk = ''; for (let i = 0; i < PMQ.n0; i += 6) { let b = 0; for (let k = 0; k < 6; k++) if (i + k < PMQ.n0 && !left.has('i' + (i + k))) b |= 1 << k; tk += A91[b] }
@@ -44,7 +44,7 @@ function watStop(s) { WAT.go9++; const r = WAT.room; WAT.room = null; WAT.buf = 
 function watKeep(L) { if (!WAT.buf) return; for (const q of L) if (!q.sameTab && Array.isArray(q.presence?.e)) for (const s of q.presence.e) if (typeof s === 'string') { const M = WAT.buf.get(q.peer) || new Map(); WAT.buf.set(q.peer, M); M.set(Math.round(de(s.slice(0, 3), 91 ** 3 - 1)), s) } }
 function watGood(o, by) {
   const g = o?.g; if (!g || !Number.isFinite(g.n) || !Number.isFinite(g.seed) || !MODES[g.mode] || !Array.isArray(g.order) || !g.order.length || g.order.length > MAXH || !g.order.every(x => typeof x === 'string') || !g.order.includes(by)) return null; if (g.pub && (!Array.isArray(g.teams) || g.teams.length !== g.order.length || !g.teams.every(t => Number.isInteger(t) && t >= 0 && t < FULL && g.teams.filter(x => x === t).length <= MODES[g.mode].k))) return null;
-  if (!Number.isFinite(o.t) || typeof o.p !== 'string' || o.p.length % 13 || !Array.isArray(o.z) || o.z.length !== 12 || !o.z.every(Number.isFinite) || !Array.isArray(o.nm) || !Array.isArray(o.h)) return null; o.g = { n: g.n, seed: g.seed | 0, order: g.order, teams: g.teams, mode: g.mode, rule: RULES[g.rule] ? g.rule : 'normal', pub: g.pub ? 1 : 0 }; for (const k of ['it', 'd', 'm', 'gr']) if (!Array.isArray(o[k])) o[k] = []; for (const k of ['tk', 'k', 'c', 'o']) if (typeof o[k] !== 'string') o[k] = ''; return o
+  if (!Number.isFinite(o.t) || typeof o.p !== 'string' || o.p.length % 13 || !Array.isArray(o.z) || o.z.length !== 12 || !o.z.every(Number.isFinite) || !Array.isArray(o.nm) || !Array.isArray(o.h)) return null; o.g = { n: g.n, seed: g.seed | 0, order: g.order, teams: g.teams, mode: g.mode, rule: RULES[g.rule] ? g.rule : 'normal', pub: g.pub ? 1 : 0, zw: zwGood(g.zw) }; for (const k of ['it', 'd', 'm', 'gr']) if (!Array.isArray(o[k])) o[k] = []; for (const k of ['tk', 'k', 'c', 'o']) if (typeof o[k] !== 'string') o[k] = ''; return o
 }
 function watBegin(r, o, at) {
   WAT.got = o; WAT.over = false; WAT.gone = 0; WAT.sent = null; WAT.z = 1; WAT.ghost = makeP(S / 2, S / 2, { ...save.look }, clean(save.name) || 'You', false); Object.assign(WAT.ghost, { out: true, outT: -99, team: -1 }); PMQ.room = r; PMQ.code = ''; pmBegin(o.g, true); if (!PMQ.on) throw Error('no match');

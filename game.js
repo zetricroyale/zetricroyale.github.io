@@ -3,13 +3,13 @@ const $ = id => document.getElementById(id);
 const cv = $('cv'), g = cv.getContext('2d', { alpha: false }), shade = document.createElement('canvas'), sg = shade.getContext('2d');
 // no fill: in Duos and Squads only the people you came with are on your team
 const noFill = () => !!save.nofill && MODES[save.mode]?.k > 1, modeWord = () => MODES[save.mode].n + (noFill() ? ', no fill' : '');
-const FULL = 70; let COUNT = FULL; const R0 = 15, NAMES = 'Tilly Osric Fennel Maud Barnaby Juniper Pike Lottie Rufus Saffron Edda Corin Mabel Thistle Hugo Ines Percy Quill Rosalind Tobias Una Vesper Wilf Yarrow Bertram Clove Dorrit Ember Alder Briony Cosmo Daphne Ezra Flora Gideon Hazel Ivor Jory Kestrel Linus Marlow Nettie Otto Pippa Remy Sable Teddy Ursa Violet Wren Xander Yuki Zeke Bex Dash Echo Finch Gus Halle Juno Arlo Bram Cleo Dune Elsie Fitz Greta Hank Iris Jasper Kiko Luna Milo Nova Olive Pax Quinn Rosco Skye Toby'.split(' ');
+const FULL = 70; let COUNT = FULL, ZW = null; /* ZW: the running Zone Wars game, see zone.js */ const sizeOf = m => MODES[m]?.zw ? 20 : FULL, held9 = () => !!ZW && ZW.clk < 0; const R0 = 15, NAMES = 'Tilly Osric Fennel Maud Barnaby Juniper Pike Lottie Rufus Saffron Edda Corin Mabel Thistle Hugo Ines Percy Quill Rosalind Tobias Una Vesper Wilf Yarrow Bertram Clove Dorrit Ember Alder Briony Cosmo Daphne Ezra Flora Gideon Hazel Ivor Jory Kestrel Linus Marlow Nettie Otto Pippa Remy Sable Teddy Ursa Violet Wren Xander Yuki Zeke Bex Dash Echo Finch Gus Halle Juno Arlo Bram Cleo Dune Elsie Fitz Greta Hank Iris Jasper Kiko Luna Milo Nova Olive Pax Quinn Rosco Skye Toby'.split(' ');
 const STAGES = [[70, 52], [50, 44], [38, 34], [28, 28], [20, 22], [14, 20]];
 let P = [], me = null, items = [], shots = [], fx = [], nums = [], marbles = [], bangs = [], carts = [], feed = [], zone, next, prev, stage, zt, shrinking, time = 0, state = 'menu', folk = 0, spot = null, shake = 0, alive = 0, view = { x: 2200, y: 2050, z: 1 }, note = { s: '', t: 0 }, watch = null, muted = false;
 const keys = {}, mouse = { x: 0, y: 0, down: false }, touch = { on: false, mx: 0, my: 0, ax: 0, ay: 0, fire: false };
 let save = { games: 0, wins: 0, best: 0, outs: 0, folk: 0, look: { ...PLAIN }, wrap: {}, emote: 'wave', got: {}, coins: 0, xp: 0, name: '', own: {}, fit: {}, diff: 1, mode: 0, keys: {}, hist: [], day: '', tasks: [], spot: null, sfx: 80, mus: 60, shake: true, nums: true, high: true, dmg: 0 };
 try { Object.assign(save, JSON.parse(localStorage.getItem('lastlantern') || '{}')) } catch (e) { }
-const FLIP = .68, RV = 378, REST = .15, FIX = .7, SIP = 9.5, JUICE = [10, 10, 20, 20, 40], MODES = [{ n: 'Solos', s: 'On your own', k: 1 }, { n: 'Duos', s: 'You and a partner', k: 2 }, { n: 'Squads', s: 'Teams of four', k: 4 }], TEAMC = ['#ffd93b', '#5fd0ff', '#ff9ad0', '#8dff9a'];
+const FLIP = .68, RV = 378, REST = .15, FIX = .7, SIP = 9.5, JUICE = [10, 10, 20, 20, 40], MODES = [{ n: 'Solos', s: 'On your own', k: 1 }, { n: 'Duos', s: 'You and a partner', k: 2 }, { n: 'Squads', s: 'Teams of four', k: 4 }, { n: 'Zone Wars Solos', c: 'Solos', s: '20 players, 5 rounds', k: 1, zw: 1 }, { n: 'Zone Wars Duos', c: 'Duos', s: '10 teams, 5 rounds', k: 2, zw: 1 }, { n: 'Zone Wars Squads', c: 'Squads', s: '5 teams, 5 rounds', k: 4, zw: 1 }], TEAMC = ['#ffd93b', '#5fd0ff', '#ff9ad0', '#8dff9a'];
 let squad = 1, hitM = null, hurtFrom = [];
 folk = clamp(save.folk | 0, 0, 7); const DIFF = [{ n: 'Easy', s: 'Slow and gentle', d: .32, k: .72, pay: .7 }, { n: 'Normal', s: 'A fair scrap', d: .5, k: 1, pay: 1 }, { n: 'Hard', s: 'They aim well', d: .85, k: 1.45, pay: 1.5 }]; let track = () => { };
 let stored = null; const store = () => { try { localStorage.setItem('lastlantern', JSON.stringify(save)) } catch (e) { } if (stored) stored() };
@@ -27,23 +27,23 @@ const evade = () => false;
 function makeP(x, y, k, name, bot) { const wr = bot && Math.random() < .45 ? pickOf(WRAPS.filter(w => !w.gem)).id : 'none'; return { look: k, wrapOn: bot ? () => wr : w => save.wrap[w] || 'none', x, y, name, bot, r: R0, hp: 100, pads: 0, padhp: 0, padmax: 0, tea: 25, team: 0, mate: 0, down: false, rev: 0, patch: 0, bang: 0, gas: 0, marble: 0, ammo: { light: 0, medium: 0, shell: 0, heavy: 0, nade: 0 }, guns: [null, null], slot: 2, a: rnd(0, TAU), cd: 0, rel: 0, roll: 0, rcd: 0, slip: 0, swing: 0, kick: 0, flash: 0, drink: false, patching: 0, outs: 0, dmg: 0, vx: 0, vy: 0, out: false, think: Math.random(), skill: rnd(.6, 1.25) * DIFF[save.diff].k, pop: 0, fly: 0, seenT: 0, bloom: 0 } }
 function newMatch() {
   lite = Math.max(0, +lite - 1); // a new match gets another try with a sharper picture
-  buildWorld(); items = []; shots = []; fx = []; nums = []; marbles = []; bangs = []; clouds = []; feed = []; watch = null; time = 0; HOUSES.forEach(h => h.fade = 1);
-  drops = []; dropT = 45; dropN = 0; seenH = new Set(); hereP = null; hereT = {}; stockTown(); carts = parkCarts();
+  zwOpen(); buildWorld(); items = []; shots = []; fx = []; nums = []; marbles = []; bangs = []; clouds = []; feed = []; watch = null; time = 0; HOUSES.forEach(h => h.fade = 1);
+  drops = []; dropT = 45; dropN = 0; seenH = new Set(); hereP = null; hereT = {}; if (ZW) zwField(); else { stockTown(); carts = parkCarts() }
   save.spot = null; const start = { x: S / 2, y: S / 2 }; if (PMQ.go) pmPeople(); else {
-  COUNT = FULL; roster ??= makeRoster();
+  COUNT = sizeOf(save.mode); if (ZW) roster = zwBots(); roster ??= makeRoster();
   P = [me = makeP(start.x, start.y, save.look, save.name || 'You', false)]; me.used = {};
   roster.forEach(q => P.push(makeP(start.x, start.y, q.look, q.name, true))); roster = null; squad = MODES[save.mode].k }
-  const gap = !PMQ.go && noFill() ? squad - 1 : 0; P.forEach((p, i) => { const j = i ? i + gap : 0; p.team = j / squad | 0; p.mate = j % squad }); if (PMQ.pub) pubTeams(); hitM = null; hurtFrom = [];
+  const gap = !PMQ.go && noFill() ? squad - 1 : 0; P.forEach((p, i) => { const j = i ? i + gap : 0; p.team = j / squad | 0; p.mate = j % squad }); if (PMQ.pub) pubTeams(); if (ZW) zwSeats(); hitM = null; hurtFrom = [];
   alive = COUNT; stage = 0; shrinking = false; zone = PMQ.go && !PMQ.pub ? pmZone() : { x: S / 2, y: S / 2, r: S * .74 }; zt = STAGES[0][0]; next = pickNext(); view.x = me.x; view.y = me.y; view.sc = 1; touch.creep = false;
-  state = 'play'; $('menu').hidden = $('end').hidden = $('pre').hidden = true; $('leave').hidden = true; $('hud').hidden = false; startFlight(); warmFolk(P);
+  state = 'play'; $('menu').hidden = $('end').hidden = $('pre').hidden = true; $('leave').hidden = true; $('hud').hidden = false; if (ZW) zwReady(); else startFlight(); warmFolk(P);
 }
 function pickNext() { const r = stage >= 5 ? 0 : zone.r * [.52, .58, .56, .54, .5][stage], d = Math.max(0, zone.r - r) * .55; let b = null, bs = -1e9; for (let i = 0; i < 40; i++) { const a = rnd(0, TAU), k = Math.sqrt(Math.random()) * d, x = clamp(zone.x + Math.cos(a) * k, 300, S - 300), y = clamp(zone.y + Math.sin(a) * k, 300, S - 300), q = Math.min(0, coastD(x, y) - Math.min(900, 160 + r * .6)) - (stage >= 3 && canalD(x, y) < 110 ? 200 : 0); if (q > bs) { bs = q; b = { x, y, r } } if (q === 0) break } return b }
 function say(s, t = 3) { note = { s, t } }
 
 // ---------- actions ----------
-const busy = p => p.out || p.down || p.roll > 0 || p.slip > 0 || p.pop > 0;
+const busy = p => held9() || p.out || p.down || p.roll > 0 || p.slip > 0 || p.pop > 0;
 // While you go round your weapon goes round with you, so nothing fires, swings or flies until the whole roll is over. A click made on the way counts the moment you have landed.
-const tied = p => p.out || p.down || p.slip > 0 || p.pop > 0 || p.roll > 0, clickFor = (p, t = time) => p.roll > 0 || t - (p.landT ?? -9) < .1 ? FLIP + .12 : .45;
+const tied = p => held9() || p.out || p.down || p.slip > 0 || p.pop > 0 || p.roll > 0, clickFor = (p, t = time) => p.roll > 0 || t - (p.landT ?? -9) < .1 ? FLIP + .12 : .45;
 // how high the gun is carried right now in a roll, so flash, shell and bullet leave from the barrel
 const riseOf = p => { if (!(p.roll > 0)) return 0; const k = 1 - p.roll / FLIP; return (along(ROLL.h, k) - along(ROLL.sq, k) * 26 - 27) * PS };
 const cantThrow = p => tied(p) || !!p.cart;
@@ -171,7 +171,7 @@ function sees(p, q, m = 720) { if (q.creep && p.bot && time - (q.hitT || -9) > 1
 
 // ---------- movement and bots ----------
 function walk(p, dx, dy, dt) {
-  const l = Math.hypot(dx, dy); if (p.roll > 0 && !p.bot) steer(p, dx, dy, dt); else if (p.roll > 0 && p.roll < FLIP * .14) p.bf = aimSide(p) || p.bf; let sp = p.slot > 1 ? 236 : 208; if (p.slot === 2 && p.swing > 0) sp *= 1.1; if (p.drink || p.patching > 0 || p.help) sp *= .5; else if (p.creep && p.roll <= 0) sp *= .5; if (p.th) sp *= .8; if (p.down) sp = 62; const gu = gunOf(p); if (gu && GUNS[gu.w].slow) sp *= GUNS[gu.w].slow; if (quick(p)) sp *= 1.1; const w = terrAt(p.x, p.y) === 2; if (w) sp *= .52; p.wet = w;
+  if (held9()) dx = dy = 0; const l = Math.hypot(dx, dy); if (p.roll > 0 && !p.bot) steer(p, dx, dy, dt); else if (p.roll > 0 && p.roll < FLIP * .14) p.bf = aimSide(p) || p.bf; let sp = p.slot > 1 ? 236 : 208; if (p.slot === 2 && p.swing > 0) sp *= 1.1; if (p.drink || p.patching > 0 || p.help) sp *= .5; else if (p.creep && p.roll <= 0) sp *= .5; if (p.th) sp *= .8; if (p.down) sp = 62; const gu = gunOf(p); if (gu && GUNS[gu.w].slow) sp *= GUNS[gu.w].slow; if (quick(p)) sp *= 1.1; const w = terrAt(p.x, p.y) === 2; if (w) sp *= .52; p.wet = w;
   if (p.pop > 0 || p.slip > 0) dx = dy = 0; else if (l) { dx = dx / l * sp; dy = dy / l * sp }
   if (p.roll > 0) { const k = 1 - p.roll / FLIP, v = (k > .93 ? 290 : RV) * (p.boost ? 1.1 : 1); dx = p.rx * v; dy = p.ry * v }
   p.moving = l > 0 && p.pop <= 0; dx += p.vx; dy += p.vy; p.vx *= Math.exp(-7 * dt); p.vy *= Math.exp(-7 * dt);
@@ -253,10 +253,10 @@ function brain(p, dt) {
   if (p.want && !freeFor(p, p.want)) p.want = null; if (p.want && dist(p, p.want) < 44 && (p.want.k === 'gun' || p.want.k === 'pad')) { take(p, p.want); p.want = null }
 }
 function update(dt) {
-  time += dt; if (fly) flightStep(dt); else zt -= PMQ.on && PMQ.go.rule === 'fast' ? dt * 2.2 : dt; if (note.t > 0) note.t -= dt;
-  if (zt <= 0) { if (!shrinking) { shrinking = true; prev = { ...zone }; zt = STAGES[stage][1]; if (state === 'play') { say('The storm is moving in', 3); snd('storm', .7) } } else { zone = { ...next }; shrinking = false; stage = Math.min(stage + 1, 5); zt = STAGES[stage][0]; next = pickNext(); } }
-  if (shrinking) { const k = 1 - zt / STAGES[stage][1]; for (const a of ['x', 'y', 'r']) zone[a] = lerp(prev[a], next[a], k) }
-  dropStep(dt); hereNow(dt);
+  time += dt; if (ZW) zwStep(dt); else if (fly) flightStep(dt); else zt -= PMQ.on && PMQ.go.rule === 'fast' ? dt * 2.2 : dt; if (note.t > 0) note.t -= dt;
+  if (ZW) { } else if (zt <= 0) { if (!shrinking) { shrinking = true; prev = { ...zone }; zt = STAGES[stage][1]; if (state === 'play') { say('The storm is moving in', 3); snd('storm', .7) } } else { zone = { ...next }; shrinking = false; stage = Math.min(stage + 1, 5); zt = STAGES[stage][0]; next = pickNext(); } }
+  if (shrinking && !ZW) { const k = 1 - zt / STAGES[stage][1]; for (const a of ['x', 'y', 'r']) zone[a] = lerp(prev[a], next[a], k) }
+  if (!ZW) dropStep(dt); hereNow(dt);
   for (const p of P) {
     if (p.out) continue; if (p.far) { farStep(p, dt); continue } if (p.fly) { airStep(p, dt); continue } const ox = p.x, oy = p.y;
     throwStep(p, dt); p.cd -= dt; if (p.drT > 0 && (p.drT -= dt) <= 0) { const u = gunOf(p); if (u && !u.mag && !p.bot && !p.drink) startReload(p) } p.rcd -= dt; { const up = p.roll > 0; p.roll -= dt; if (up && p.roll <= 0) landed(p) } p.slip -= dt; if (!p.fell && p.slip > 0 && p.slip < SLIP * .75) thudOn(p); p.pop -= dt; if (p.sA && (p.sA.t -= dt) <= 0) p.sA = null; p.flash -= dt; p.kick = Math.max(0, p.kick - 40 * dt); swingStep(p, dt); p.bloom = Math.max(0, p.bloom - (p.bot ? 1.8 : 2.1) * dt); if (!p.bot) p.creep = state === 'play' && !p.down && !p.cart && !!(keys[keyOf('creep')] || keys.Mouse2 && actOf('Mouse2') === 'creep' || touch.creep);
@@ -277,7 +277,7 @@ function update(dt) {
     if (!p.bot) for (const it of items) if (it.mine === p && dist(it, p) > 74) it.mine = null; if (!p.bot || (p.lk9 = (p.lk9 || Math.random() * .1) - dt) <= 0 && (p.lk9 = .1)) for (const it of items) if (it.k !== 'gun' && it.mine !== p && !p.down && Math.abs(it.x - p.x) < 34 && Math.abs(it.y - p.y) < 34 && wants(p, it) && freeFor(p, it) && (it.k !== 'pad' || p.bot || !p.padmax)) { take(p, it); break }
     for (const m of marbles) if (!(m.fly > 0) && Math.abs(m.x - p.x) < 17 && Math.abs(m.y - p.y) < 14 && (m.arm <= 0 || m.o !== p) && p.slip <= 0 && p.roll <= 0 && !p.cart && !p.down) { p.slip = SLIP; p.fell = false; p.drink = false; p.patching = 0; p.roll = 0; p.vx = (p.mx || 0) * 1.4; p.vy = (p.my || 0) * 1.4; m.gone = true; fx.push({ k: 'peel', x: m.x, y: m.y, vx: (p.mx || 60) * .8, t: .75, m: .75 }); snd('slip', .8*vol(p), {p}); if (p === me) say('You slipped on a banana', 1.4); break }
     for (const o of pots) if (o.t > 0 && Math.hypot(o.x - p.x, o.y - p.y) < 85) { if (p.hp < 100 && !p.down) { o.lit = true; p.hp = Math.min(100, p.hp + 5 * dt) } }
-    if (Math.hypot(p.x - zone.x, p.y - zone.y) > zone.r) { p.hp -= [2.5, 4, 6, 9, 12, 16][stage] * dt; if (p === me && Math.random() < dt * 2) { hurtT = .25; snd('low', .5) } if (p.hp <= 0) fell(p) }
+    if (Math.hypot(p.x - zone.x, p.y - zone.y) > zone.r) { p.hp -= (ZW ? zwBurn() : [2.5, 4, 6, 9, 12, 16][stage]) * dt; if (p === me && Math.random() < dt * 2) { hurtT = .25; snd('low', .5) } if (p.hp <= 0) fell(p) }
   }
   for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], b = P[j]; if (a.out || b.out || a.fly || b.fly || a.cart || b.cart || Math.abs(a.x - b.x) > 28) continue; const d = dist(a, b); if (d < 27 && d > 0) { const k = (27 - d) / 2 / d; a.x -= (b.x - a.x) * k; a.y -= (b.y - a.y) * k; b.x += (b.x - a.x) * k; b.y += (b.y - a.y) * k; push(a, R0); push(b, R0) } }
   for (const c of carts) { if (c.hp <= 0 && !c.gone) { c.gone = true; if (c.rider) c.rider.cart = null; boom(c.x, c.y, 80, 25, null) } } carts = carts.filter(c => !c.gone);

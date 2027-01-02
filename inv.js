@@ -5,7 +5,7 @@ const INV = [['s0', 's1', 's2', 's3'], ['pad', 'tea', 'patch', 'bang', 'gas', 'm
 const BAG = ['light', 'medium', 'shell', 'heavy', 'nade', 'pad', ...THR, 'patch', 'tea'];
 let invOn = false, invAt = [0, 0], drag = null;
 const amountOf = id => id === 's2' ? 1 : id === 's0' || id === 's1' ? +!!me.guns[id[1]] : id === 's3' ? thrOf(me) ? me[thrOf(me)] : 0 : id === 'pad' ? me.padmax : ISAMMO(id) ? me.ammo[id] || 0 : Math.round(me[id] || 0);
-const canToss = id => id !== 's2' && amountOf(id) > 0;
+const canToss = id => !ZW && id !== 's2' && amountOf(id) > 0;
 function swapGuns(p) { p.guns.reverse(); if (p.slot < 2) p.slot = 1 - p.slot; if (p === me) { snd('swap', .6) } }
 // drop all of it, or half
 function toss(id, half) {
@@ -59,14 +59,14 @@ const setT = (e, s) => { if (e.textContent !== s) e.textContent = s };
 function slotsNow() {
   for (const e of $('slots').children) {
     const id = e.dataset.id, n = e.querySelector('.n'), pg = e.querySelector('.pg'), v = amountOf(id); let num = '', p = 0, few = false; const s = id[0] === 's' && id.length === 2 ? +id[1] : -1; e.classList.toggle('sel', s === me.slot); let key = codeName(keyOf(id));
-    if (s === 0 || s === 1) { const u = me.guns[s], k = u ? u.w + '-' + u.r + me.wrapOn(u.w) : ''; if (e.dataset.k !== k) { e.dataset.k = k; const c = e.querySelector('canvas'); c.getContext('2d').clearRect(0, 0, 168, 168); e.style.setProperty('--c', u ? TIERS[u.r].c : 'transparent'); if (u) iconGun(c, u.w, u.r, 0, me.wrapOn(u.w)) } if (u) { num = String(u.mag + (me.ammo[GUNS[u.w].a] || 0)); few = +num <= GUNS[u.w].mag * .5; if (me.slot === s && me.rel > 0) p = me.rel / (me.relT || 1) } }
+    if (s === 0 || s === 1) { const u = me.guns[s], k = u ? u.w + '-' + u.r + me.wrapOn(u.w) : ''; if (e.dataset.k !== k) { e.dataset.k = k; const c = e.querySelector('canvas'); c.getContext('2d').clearRect(0, 0, 168, 168); e.style.setProperty('--c', u ? TIERS[u.r].c : 'transparent'); if (u) iconGun(c, u.w, u.r, 0, me.wrapOn(u.w)) } if (u) { num = String(u.mag + (ZW ? 0 : me.ammo[GUNS[u.w].a] || 0)); few = +num <= GUNS[u.w].mag * .5; if (me.slot === s && me.rel > 0) p = me.rel / (me.relT || 1) } }
     else if (s === 2) { const k = me.look.melee || 'bat'; if (e.dataset.k !== k) { e.dataset.k = k; iconGun(e.querySelector('canvas'), -1, 0, 0, k); e.style.setProperty('--c', RQ[meleeOf(k).q].c) } }
     else if (s === 3) { const t = thrOf(me), k = t || 'bang'; if (e.dataset.k !== k) { e.dataset.k = k; iconS(e.querySelector('canvas'), k); e.style.setProperty('--c', SLOTC[k]) } num = t ? String(me[t]) : '' }
     setT(e.querySelector('.k'), padOn ? padShort('s' + s) : key); e.classList.toggle('none', !v); setT(n, num); n.classList.toggle('few', few); pg.style.height = p * 100 + '%';
   }
   const mine = me.guns.filter(Boolean).map(u => GUNS[u.w].a), t3 = thrOf(me);
   for (const e of $('bag').children) {
-    const id = e.dataset.id, v = amountOf(id), on = id === 'tea' || id === 'patch' || (ISAMMO(id) ? v > 0 || mine.includes(id) : v > 0 && id !== t3); if (e.hidden === on) e.hidden = !on; if (!on) continue; e.classList.toggle('none', !v); let p = 0;
+    const id = e.dataset.id, v = amountOf(id), on = id === 'tea' || id === 'patch' || (ISAMMO(id) ? !ZW && (v > 0 || mine.includes(id)) : v > 0 && id !== t3); if (e.hidden === on) e.hidden = !on; if (!on) continue; e.classList.toggle('none', !v); let p = 0;
     if (id === 'pad') { if (e.dataset.k !== 'v' + v) { e.dataset.k = 'v' + v; iconItem(e.querySelector('canvas'), { k: 'pad', n: v }) } } else setT(e.querySelector('.n'), String(v));
     if (id === 'tea') { if (e.dataset.k !== 'c' + v) { e.dataset.k = 'c' + v; cupArt(e.querySelector('canvas'), v) } e.classList.toggle('busy', !!me.drink) } if (id === 'patch') { p = me.patching > 0 ? me.patching / FIX : 0; e.querySelector('.pg').style.height = p * 100 + '%' }
     if (id === 'tea' || id === 'patch') setT(e.querySelector('.k'), padOn ? padShort(id) : keyName(id));
