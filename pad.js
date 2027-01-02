@@ -28,8 +28,6 @@ const RETI = 88, padAim = { x: 90, y: 0, d: 200, al: 0 };
 const placedMax = p => { if (!p || state !== 'play') return 0; if (p.slot === 3) return THROW[thrOf(p)] || 0; const u = gunOf(p); return u && GUNS[u.w].boom ? rangeOf(p) : 0 };
 // When the thumb leaves the stick the gun keeps pointing where you aimed: through the whole roll, a moment after landing, and for as long as you keep firing. There is no aim help on a controller: the gun points exactly where the stick does.
 const aimHeld = (p, t = time) => { const e = t - (p.aimT ?? -9); return e < (p.roll > 0 || t - (p.landT ?? -9) < .6 || touch.fire ? 3.5 : .9) };
-// Right after a roll you look where you run, so the way you turned in the roll stays. The held aim is only used again when you shoot or throw
-const runFace = (p, t, dx, dy, fq) => padOn && !!save.gfx.padl && p.roll <= 0 && t - (p.landT ?? -9) < .6 && Math.hypot(dx, dy) > .3 && !touch.fire && !p.th && t - (fq ?? -9) >= clickFor(p, t);
 const padView = () => state === 'pre' ? [pre?.all[0], pre?.cam, pre?.z || 1] : [me, view, view.z];
 function padCursor(dt) {
   if (!padOn) return; const l = Math.min(1, Math.hypot(touch.ax, touch.ay)), [p, , z] = padView(), M = placedMax(p), a = l ? Math.atan2(touch.ay, touch.ax) : p?.a ?? 0;

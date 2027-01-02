@@ -252,7 +252,7 @@ function drawFolk(g, L, x, y, a, t, o = {}) {
   };
   if (rolling) {
     // One piece: body, arms and whatever is in the hands go round together, head first the way you travel, to the back as well as to the front.
-    // Turn on the way and the whole body looks to the other side at once, with a small bounce (rtw). If you are aiming it looks to the aim again just before the feet are down (rollFace).
+    // Turn on the way and the whole body looks to the other side at once, with a small bounce (rtw). Only the aim stick or the mouse does that (rollFace).
     // At the start the gun lets go of the aim and points straight ahead of the body, when the feet are down it swings back to where you aim. A melee weapon is held low in front on the way round.
     const A = q => along(ROLL[q], fk), turn0 = A('a') * Math.PI / 180 * tum, turn = turn0, pop9 = Math.sin((o.rtw || 0) * Math.PI) * .07, gl = A('glide'), sq = A('sq'), up = A('h') - sq * 26, off = smooth(clamp(fk / .13, 0, 1)), low = off * (1 - smooth(clamp((fk - .61) / .22, 0, 1))), far = o.gun === null || o.gun === 0 || o.gun === 7 || mel || o.gun < -1;
     const aL = Math.cos(a) * fl < -.01 ? 0 : Math.atan2(Math.sin(a), Math.cos(a) * fl), aim = fk < .8 ? (aL - turn) * (1 - off) : aL * smooth(clamp((fk - .84) / .12, 0, 1));
